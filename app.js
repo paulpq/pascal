@@ -37,6 +37,22 @@ function editionLabel(value) {
 const translatedProblem = problem => language === 'ru' ? {...problem,...window.PASCAL_I18N.ru.problemTranslations[problem.id]} : problem;
 const schoolLabel = value => language === 'ru' ? value.replace(/^Liceul Exemplu /,'Условный лицей ') : value;
 const awardLabel = value => language === 'ru' ? ({'Premiul I':'Диплом I степени','Premiul II':'Диплом II степени','Premiul III':'Диплом III степени','Mențiune':'Похвальная грамота'})[value] || value || '—' : value || '—';
+const seenReveals = new WeakSet();
+const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('reveal-in');
+    revealObserver.unobserve(entry.target);
+  });
+}, {threshold:0.08}) : null;
+function revealContent() {
+  if (!revealObserver) return;
+  document.querySelectorAll('.reveal').forEach(element => {
+    if (seenReveals.has(element)) return;
+    seenReveals.add(element);
+    revealObserver.observe(element);
+  });
+}
 function closeMenu() {
   $('#navigation').classList.remove('open');
   $('#menu-toggle').setAttribute('aria-expanded','false');
@@ -83,7 +99,7 @@ function init() {
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && $('#navigation').classList.contains('open')) { closeMenu(); $('#menu-toggle').focus(); }
   });
-  document.addEventListener('click',event => { if (!event.target.closest('.site-header, .site-sidebar')) closeMenu(); });
+  document.addEventListener('click',event => { if (!event.target.closest('.site-header')) closeMenu(); });
   route();
 }
 function selectedEdition() {
@@ -119,9 +135,11 @@ function route() {
   }
   const previous = currentPage;
   currentPage = page;
+  revealObserver?.disconnect();
   closeMenu();
   const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
   (routes[page] || notFound)();
+  revealContent();
   document.querySelectorAll('#navigation a').forEach(link => link.getAttribute('href') === '#/' + (page === 'editie' ? 'arhiva' : page) ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
   const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition'};
   document.title = 'Pascal — ' + (page === 'editie' ? $('#main h1').textContent : t(titles[page] || 'notFound'));
@@ -140,11 +158,15 @@ function showChallengeFeedback(state) {
 }
 function home() {
   const challenge = translatedProblem(D.practice.find(problem => problem.id === 'p2026-6'));
-  $('#main').innerHTML = `<div class="wrap home-page">
-    <div class="page-intro"><h1>${t('contest')}</h1><p>${t('aboutSummary')}</p><a class="text-link" data-ui href="#/despre-concurs">${t('readAbout')}</a></div>
-    <section class="home-section"><div class="section-head"><h2>${t('firstEdition')}</h2><a class="text-link" data-ui href="#/inscriere">${t('registration')}</a></div><div class="edition-list">${D.editions.map(editionCard).join('')}</div></section>
-    <section class="home-section"><div class="section-head"><h2>${t('categories')}</h2></div><table class="category-table"><thead><tr><th scope="col">${t('category')}</th><th scope="col">${t('practiceProblems')}</th></tr></thead><tbody>${D.categories.map(category => `<tr><th scope="row">${categoryTitle(category)}</th><td><a href="#/antrenament?categorie=${category.id}">${t('practiceCategory',{classes:categoryTitle(category)})}</a></td></tr>`).join('')}</tbody></table></section>
-    <section class="home-section"><div class="section-head"><h2>${t('news')}</h2><a class="text-link" data-ui href="#/noutati">${t('allNews')}</a></div>${newsItems(D.news.slice(0,1))}</section>
+  $('#main').innerHTML = `<div class="wrap">
+    <section class="hero">
+      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><a class="button accent reveal" href="#/inscriere">${t('registration')}</a></div>
+      <div class="hero-format"><h2 class="reveal">${t('categories')}</h2><div class="category-list">${D.categories.map(category => `<a class="reveal" href="#/antrenament?categorie=${category.id}" aria-label="${t('practiceCategory',{classes:categoryTitle(category)})}"><span class="category-grade">${categoryLabel(category)}</span><span class="category-action">${t('practice')}</span></a>`).join('')}</div><p class="reveal">${t('calendar')}</p></div>
+    </section>
+    <section class="home-section"><div class="section-head"><h2 class="reveal">${t('firstEdition')}</h2><p class="reveal">${t('firstEditionIntro')}</p></div><div class="edition-list">${D.editions.map(editionCard).join('')}</div></section>
+    <section class="home-section"><div class="section-head"><h2 class="reveal">${t('news')}</h2><a class="text-link reveal" data-ui href="#/noutati">${t('allNews')} <span aria-hidden="true">↗</span></a></div>${newsItems(D.news.slice(0,1))}</section>
+    <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')} <span aria-hidden="true">↗</span></a></div></section>
+    <section class="resource-band"><div><h2 class="reveal">${t('practice')}</h2><p class="reveal">${t('practiceIntroHome')}</p></div><div class="resource-links"><a class="resource-link reveal" href="#/antrenament"><div><h3>${t('practiceProblems')}</h3><p>${t('practiceCategories')}</p></div><span aria-hidden="true">↗</span></a><a class="resource-link reveal" href="#/clasament"><div><h3>${t('ranking')}</h3><p>${t('rankingCategories')}</p></div><span aria-hidden="true">↗</span></a></div></section>
     <section class="challenge" aria-labelledby="challenge-heading"><div class="challenge-copy"><h2 class="reveal" id="challenge-heading">${t('challenge')}</h2><p class="reveal">${t('challengeStatement')}</p><p class="sample-label">${t('challengeSample')}</p></div><div class="challenge-answer reveal"><form id="challenge-form" novalidate><label for="challenge-answer">${t('challengeQuestion')}</label><div class="answer-controls"><input id="challenge-answer" name="raspuns" type="number" min="0" step="1" required inputmode="numeric" placeholder="${t('answerPlaceholder')}"><button class="button" type="submit">${t('check')}</button></div><p id="answer-feedback" class="answer-feedback" role="status"></p></form><details class="solution" id="challenge-solution"><summary>${t('showSolution')}</summary>${challenge.solution}</details></div></section>
   </div>`;
   $('#challenge-form').onsubmit = event => {
@@ -158,7 +180,7 @@ function contestAbout() {
   $('#main').innerHTML = `<div class="wrap contest-about-page">
     ${title(t('about'),t('aboutIntro'))}
     <section class="contest-purpose" aria-labelledby="purpose-heading"><h2 class="reveal" id="purpose-heading">${t('purposeTitle')}</h2><div class="about-text"><p class="reveal">${t('aboutPurpose')}</p><p class="reveal">${t('aboutObjectives')}</p></div></section>
-    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p><a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')}</a></div></section>
+    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p><a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')} <span aria-hidden="true">↗</span></a></div></section>
   </div>`;
 }
 function pdfLink(edition, type) {
@@ -171,7 +193,7 @@ function pdfLink(edition, type) {
   return safePath ? `<a class="button${variant}" href="${escapeHTML(path)}" target="_blank" rel="noopener" aria-label="${context} (${t('newTab')})">${text}</a>` : `<button class="button${variant}" disabled aria-label="${context}, ${t('unavailable')}">${text}</button>`;
 }
 function upcomingEdition(edition, heading = 'h2') {
-  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${t('comingSoon')}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div></article>`;
+  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${t('comingSoon')}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')} <span aria-hidden="true">↗</span></a></div></article>`;
 }
 function editionCard(edition) {
   if (edition.status === 'upcoming') return upcomingEdition(edition,'h3');
@@ -196,7 +218,9 @@ function archive() {
     const editions = D.editions.filter(edition => (!id || edition.id === id) && (!search || [editionLabel(edition),edition.label,window.PASCAL_I18N.ru.months[Number(edition.id.split('-')[1])-1]].some(label => label.toLocaleLowerCase(language).includes(search))));
     $('#archive-count').textContent = editionCount(editions.length);
     $('#reset-archive').hidden = !id && !search;
+    document.querySelectorAll('#edition-results .reveal').forEach(element => revealObserver?.unobserve(element));
     $('#edition-results').innerHTML = editions.length ? editions.map(editionCard).join('') : `<div class="empty-state"><h2>${t('noEditions')}</h2><p>${t('tryMonth')}</p></div>`;
+    revealContent();
   };
   $('#archive-filters').onsubmit = event => event.preventDefault();
   $('#archive-filters').oninput = update;
