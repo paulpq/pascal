@@ -52,10 +52,12 @@ function revealContent() {
     revealObserver.observe(element);
   });
 }
-function closeMenu() {
-  $('#navigation').classList.remove('open');
-  $('#menu-toggle').setAttribute('aria-expanded','false');
+function setMenuOpen(open) {
+  $('#navigation').classList.toggle('open',open);
+  $('#menu-toggle').setAttribute('aria-expanded',String(open));
+  $('#menu-toggle').setAttribute('aria-label',t(open ? 'closeMenu' : 'menu'));
 }
+function closeMenu() { setMenuOpen(false); }
 function syncChrome() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(element => { element.innerHTML = t(element.dataset.i18n); });
@@ -86,10 +88,12 @@ function init() {
   syncChrome();
   window.addEventListener('hashchange',route);
   window.addEventListener('popstate',route);
-  $('#menu-toggle').onclick = () => {
-    const open = $('#navigation').classList.toggle('open');
-    $('#menu-toggle').setAttribute('aria-expanded',open);
-  };
+  $('#menu-toggle').onclick = () => setMenuOpen(!$('#navigation').classList.contains('open'));
+  $('#navigation').addEventListener('click',event => { if (event.target.closest('a')) closeMenu(); });
+  $('.site-header').addEventListener('focusout',event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
+  });
+  window.matchMedia('(max-width: 1240px)').addEventListener('change',closeMenu);
   document.querySelectorAll('[data-language]').forEach(button => { button.onclick = () => changeLanguage(button.dataset.language); });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && $('#navigation').classList.contains('open')) { closeMenu(); $('#menu-toggle').focus(); }
@@ -152,7 +156,6 @@ function home() {
       <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
       <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${eventFacts(edition)}</div>
     </section>
-    <div class="category-band"><p class="reveal">${t('chooseCategoryText')}</p></div>
     <section class="home-section"><div class="section-head"><h2 class="reveal">${t('news')}</h2><a class="text-link reveal" data-ui href="#/noutati">${t('allNews')}</a></div>${newsItems(D.news.slice(0,1))}</section>
     <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection()}
