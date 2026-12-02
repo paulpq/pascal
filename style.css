@@ -625,3 +625,21 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
 
 .home-page { padding-bottom: 64px; }
 @media (max-width: 640px) { .home-page { padding-bottom: 44px; } }
+
+/* Short homepage sections and a compact site-wide footer. */
+.home-page .about-section { margin-top: 64px; }
+.home-page .venue-section { margin-block: 64px; }
+.home-page .contact-band { margin-bottom: 0; }
+.site-footer { padding: 24px 0; }
+.footer-compact { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.footer-compact .footer-logo { font-size: 44px; line-height: 1; }
+.footer-compact .footer-social { padding: 0; gap: 8px 28px; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .home-page .about-section { margin-top: 44px; }
+  .home-page .venue-section { margin-block: 44px; }
+  .site-footer { padding: 20px 0; }
+  .footer-compact { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .footer-compact .footer-logo { font-size: 36px; }
+  .footer-compact .footer-social { justify-content: flex-start; gap: 4px 20px; }
+  .footer-compact .footer-social a { font-size: 14px; }
+}

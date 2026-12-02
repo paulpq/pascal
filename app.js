@@ -181,6 +181,9 @@ function home() {
       <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
       <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${eventFacts(edition)}</div>
     </section>
+    <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
+    ${venueSection()}
+    ${contactSection()}
   </div>`;
 }
 function contestAbout() {
