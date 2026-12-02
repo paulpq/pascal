@@ -41,13 +41,13 @@ function registrationPage() {
 }
 const faqKeys = ['faqWho','faqSignup','faqDuration','faqMaterials','faqDevices','faqLanguages','faqResults','faqContact'];
 function faqItems(keys = faqKeys) {
-  return `<div class="faq-list">${keys.map(key => `<details class="faq-item" id="${key}"><summary>${t(key)}</summary><p>${t(key+'Answer')}</p></details>`).join('')}</div>`;
+  return `<div class="faq-list">${keys.map(key => `<details class="faq-item" id="${key}"><summary>${t(key)}</summary><p>${t(key+'Answer',{email:escapeHTML(D.contactEmail)})}</p></details>`).join('')}</div>`;
 }
 function faqSection() {
   return `<section class="faq-section"><div class="section-head"><h2 class="reveal">${t('faq')}</h2><a class="text-link" data-ui href="#/regulament?sectiune=intrebari">${t('allFaq')}</a></div>${faqItems(['faqSignup','faqDuration','faqDevices'])}</section>`;
 }
 function contactSection() {
-  return `<section class="contact-band"><div><h2 class="reveal">${t('contact')}</h2><p class="reveal">${t('contactIntro')}</p></div><a class="contact-link reveal" href="${escapeHTML(D.instagramUrl)}" target="_blank" rel="noopener">Instagram<br><strong>@concurspascal</strong></a></section>`;
+  return `<section class="contact-band"><div><h2 class="reveal">${t('contact')}</h2><p class="reveal">${t('contactIntro')}</p></div><div class="contact-methods"><a class="contact-link reveal" href="mailto:${escapeHTML(D.contactEmail)}">${t('emailLabel')}<br><strong>${escapeHTML(D.contactEmail)}</strong></a><a class="contact-link reveal" href="${escapeHTML(D.instagramUrl)}" target="_blank" rel="noopener">Instagram<br><strong>@concurspascal</strong></a></div></section>`;
 }
 function rulesPage() {
   const pdf = D.rules.pdfs[language];

@@ -72,6 +72,7 @@ function syncChrome() {
   const hasPractice = D.practice.length > 0 || D.editions.some(edition => edition.practicePdf);
   document.querySelectorAll('[data-practice-link]').forEach(link => { link.hidden = !hasPractice; });
   document.querySelectorAll('[data-archive-link]').forEach(link => { link.hidden = !hasPublishedArchive(); });
+  document.querySelectorAll('[data-email]').forEach(link => { link.href = 'mailto:' + D.contactEmail; link.textContent = D.contactEmail; });
   document.querySelectorAll('[data-instagram]').forEach(link => { link.href = D.instagramUrl; });
 }
 function changeLanguage(nextLanguage) {

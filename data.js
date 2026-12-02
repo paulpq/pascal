@@ -89,6 +89,7 @@ window.PASCAL = {
     "mapQuery": "Liceul Teoretic Orizont, Strada Nicolae Dimo 22, Durlesti, Moldova",
     "sourceUrl": "https://orizont.md/contacte/"
   },
+  "contactEmail": "concursulpascal@gmail.com",
   "instagramUrl": "https://www.instagram.com/concurspascal/",
   "rules": {
     "version": "2026-12-02",

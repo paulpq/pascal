@@ -162,7 +162,8 @@ window.PASCAL_I18N = {
     "faq": "Întrebări frecvente",
     "faqIntro": "Răspunsuri despre participarea la concursul Pascal.",
     "allFaq": "Toate întrebările",
-    "contactIntro": "Pentru întrebări despre înscriere și organizare, contactează echipa Pascal pe Instagram.",
+    "emailLabel": "E-mail",
+    "contactIntro": "Pentru întrebări despre înscriere și organizare, contactează echipa Pascal prin e-mail sau Instagram.",
     "followInstagram": "Urmărește Pascal",
     "materialsTitle": "Ce aduci cu tine",
     "materialsText": "Pix albastru sau negru, creion, gumă și instrumente de geometrie fără funcții electronice. Foile de concurs și ciorna sunt distribuite de organizatori.",
@@ -186,7 +187,7 @@ window.PASCAL_I18N = {
     "faqResults": "Unde apar rezultatele?",
     "faqResultsAnswer": "Rezultatele se publică pe pagina Clasament, pe ediții și categorii. După rezultatele preliminare, contestațiile se depun conform procedurii anunțate de juriu.",
     "faqContact": "Cum contactez organizatorii?",
-    "faqContactAnswer": "Prin pagina Instagram @concurspascal. Acolo găsești și anunțurile concursului."
+    "faqContactAnswer": "Prin e-mail la <a href=\"mailto:{email}\">{email}</a> sau pe Instagram @concurspascal. Pe Instagram găsești și anunțurile concursului."
   },
   "ru": {
     "skip": "Перейти к содержанию",
@@ -350,7 +351,8 @@ window.PASCAL_I18N = {
     "faq": "Вопросы и ответы",
     "faqIntro": "Ответы на вопросы об участии в конкурсе Pascal.",
     "allFaq": "Все вопросы",
-    "contactIntro": "По вопросам регистрации и организации свяжитесь с командой Pascal в Instagram.",
+    "emailLabel": "Эл. почта",
+    "contactIntro": "По вопросам регистрации и организации свяжитесь с командой Pascal по электронной почте или в Instagram.",
     "followInstagram": "Pascal в Instagram",
     "materialsTitle": "Что взять с собой",
     "materialsText": "Ручку с синей или чёрной пастой, карандаш, ластик и неэлектронные чертёжные принадлежности. Листы для работы и черновика выдают организаторы.",
@@ -374,6 +376,6 @@ window.PASCAL_I18N = {
     "faqResults": "Где появятся результаты?",
     "faqResultsAnswer": "На странице «Результаты», по конкурсам и категориям. После предварительных результатов апелляции подают в порядке, объявленном жюри.",
     "faqContact": "Как связаться с организаторами?",
-    "faqContactAnswer": "Через Instagram @concurspascal. Там же публикуются объявления о конкурсе."
+    "faqContactAnswer": "По электронной почте <a href=\"mailto:{email}\">{email}</a> или через Instagram @concurspascal. В Instagram также публикуются объявления о конкурсе."
   }
 };

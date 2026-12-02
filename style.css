@@ -624,3 +624,7 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
 @media (max-width: 640px) {
   .rules-faq > h2 { font-size: 32px; scroll-margin-top: 16px; }
 }
+
+.contact-methods { display: grid; gap: 16px; min-width: 0; max-width: 100%; }
+.contact-methods a { overflow-wrap: anywhere; }
+.faq-item p a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
