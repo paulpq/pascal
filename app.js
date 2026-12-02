@@ -35,7 +35,6 @@ function editionLabel(value) {
   return `${window.PASCAL_I18N[language].months[month - 1]} ${edition.year}`;
 }
 const translatedProblem = problem => language === 'ru' ? {...problem,...window.PASCAL_I18N.ru.problemTranslations[problem.id]} : problem;
-const schoolLabel = value => language === 'ru' ? value.replace(/^Liceul Exemplu /,'Условный лицей ') : value;
 const awardLabel = value => language === 'ru' ? ({'Premiul I':'Диплом I степени','Premiul II':'Диплом II степени','Premiul III':'Диплом III степени','Mențiune':'Похвальная грамота'})[value] || value || '—' : value || '—';
 const seenReveals = new WeakSet();
 const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
@@ -63,14 +62,11 @@ function syncChrome() {
   document.querySelectorAll('[data-i18n-aria]').forEach(element => { element.setAttribute('aria-label',t(element.dataset.i18nAria)); });
   document.querySelectorAll('[data-language]').forEach(button => { button.setAttribute('aria-pressed',String(button.dataset.language === language)); });
   $('meta[name="description"]').content = t('meta');
-  syncContact();
 }
 function changeLanguage(nextLanguage) {
   if (nextLanguage === language) return;
   const scrollPosition = window.scrollY;
   const openSolutions = [...document.querySelectorAll('details[open][id]')].map(element => element.id);
-  const answer = $('#challenge-answer')?.value;
-  const feedback = $('#answer-feedback')?.dataset.feedback;
   language = nextLanguage;
   try { localStorage.setItem('pascal-language',language); } catch {}
   const url = new URL(location.href);
@@ -80,10 +76,6 @@ function changeLanguage(nextLanguage) {
   syncChrome();
   route();
   openSolutions.forEach(id => { const element = document.getElementById(id); if (element) element.open = true; });
-  if ($('#challenge-answer') && answer !== undefined) {
-    $('#challenge-answer').value = answer;
-    if (feedback) showChallengeFeedback(feedback);
-  }
   requestAnimationFrame(() => window.scrollTo({top:scrollPosition,left:0,behavior:'instant'}));
 }
 function init() {
@@ -150,31 +142,17 @@ function route() {
 function title(heading, intro) {
   return `<div class="page-intro"><h1 class="reveal">${heading}</h1><p class="reveal">${intro}</p></div>`;
 }
-function showChallengeFeedback(state) {
-  const feedback = $('#answer-feedback');
-  feedback.dataset.feedback = state;
-  feedback.textContent = t(state);
-  feedback.classList.toggle('incorrect',state !== 'correct');
-}
 function home() {
-  const challenge = translatedProblem(D.practice.find(problem => problem.id === 'p2026-6'));
   $('#main').innerHTML = `<div class="wrap">
     <section class="hero">
       <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><a class="button accent reveal" href="#/inscriere">${t('registration')}</a></div>
-      <div class="hero-format"><h2 class="reveal">${t('categories')}</h2><div class="category-list">${D.categories.map(category => `<a class="reveal" href="#/antrenament?categorie=${category.id}" aria-label="${t('practiceCategory',{classes:categoryTitle(category)})}"><span class="category-grade">${categoryLabel(category)}</span><span class="category-action">${t('practice')}</span></a>`).join('')}</div><p class="reveal">${t('calendar')}</p></div>
+      <div class="hero-format"><h2 class="reveal">${t('categories')}</h2><ul class="category-list">${D.categories.map(category => `<li class="category-item reveal"><span class="category-grade">${categoryLabel(category)}</span></li>`).join('')}</ul><p class="reveal">${t('calendar')}</p></div>
     </section>
     <section class="home-section"><div class="section-head"><h2 class="reveal">${t('firstEdition')}</h2><p class="reveal">${t('firstEditionIntro')}</p></div><div class="edition-list">${D.editions.map(editionCard).join('')}</div></section>
     <section class="home-section"><div class="section-head"><h2 class="reveal">${t('news')}</h2><a class="text-link reveal" data-ui href="#/noutati">${t('allNews')} <span aria-hidden="true">↗</span></a></div>${newsItems(D.news.slice(0,1))}</section>
     <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')} <span aria-hidden="true">↗</span></a></div></section>
-    <section class="resource-band"><div><h2 class="reveal">${t('practice')}</h2><p class="reveal">${t('practiceIntroHome')}</p></div><div class="resource-links"><a class="resource-link reveal" href="#/antrenament"><div><h3>${t('practiceProblems')}</h3><p>${t('practiceCategories')}</p></div><span aria-hidden="true">↗</span></a><a class="resource-link reveal" href="#/clasament"><div><h3>${t('ranking')}</h3><p>${t('rankingCategories')}</p></div><span aria-hidden="true">↗</span></a></div></section>
-    <section class="challenge" aria-labelledby="challenge-heading"><div class="challenge-copy"><h2 class="reveal" id="challenge-heading">${t('challenge')}</h2><p class="reveal">${t('challengeStatement')}</p><p class="sample-label">${t('challengeSample')}</p></div><div class="challenge-answer reveal"><form id="challenge-form" novalidate><label for="challenge-answer">${t('challengeQuestion')}</label><div class="answer-controls"><input id="challenge-answer" name="raspuns" type="number" min="0" step="1" required inputmode="numeric" placeholder="${t('answerPlaceholder')}"><button class="button" type="submit">${t('check')}</button></div><p id="answer-feedback" class="answer-feedback" role="status"></p></form><details class="solution" id="challenge-solution"><summary>${t('showSolution')}</summary>${challenge.solution}</details></div></section>
+    ${venueSection()}
   </div>`;
-  $('#challenge-form').onsubmit = event => {
-    event.preventDefault();
-    const raw = $('#challenge-answer').value, answer = Number(raw);
-    if (raw === '' || !Number.isInteger(answer) || answer < 0) { showChallengeFeedback('invalidAnswer'); $('#challenge-answer').focus(); return; }
-    showChallengeFeedback(answer === 10 ? 'correct' : 'incorrect');
-  };
 }
 function contestAbout() {
   $('#main').innerHTML = `<div class="wrap contest-about-page">
@@ -193,7 +171,7 @@ function pdfLink(edition, type) {
   return safePath ? `<a class="button${variant}" href="${escapeHTML(path)}" target="_blank" rel="noopener" aria-label="${context} (${t('newTab')})">${text}</a>` : `<button class="button${variant}" disabled aria-label="${context}, ${t('unavailable')}">${text}</button>`;
 }
 function upcomingEdition(edition, heading = 'h2') {
-  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${t('comingSoon')}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')} <span aria-hidden="true">↗</span></a></div></article>`;
+  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${formatDate(edition.date)}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')} <span aria-hidden="true">↗</span></a></div></article>`;
 }
 function editionCard(edition) {
   if (edition.status === 'upcoming') return upcomingEdition(edition,'h3');
@@ -231,7 +209,7 @@ function categorySelect(id, selected) {
   return `<div class="field"><label for="${id}">${t('category')}</label><select id="${id}" name="categorie"><option value="">${t('allCategories')}</option>${D.categories.map(category => `<option value="${category.id}" ${category.id === selected ? 'selected' : ''}>${categoryTitle(category)}</option>`).join('')}</select></div>`;
 }
 function practice() {
-  $('#main').innerHTML = `<div class="wrap archive-page">${title(t('practice'),t('practiceIntro'))}<div class="practice-intro"><p>${t('practiceSchedule')}</p><p class="sample-label">${t('practiceSample')}</p></div><form class="filter-bar" id="practice-filters">${categorySelect('practice-category',selectedCategory())}</form><div class="practice-materials">${D.editions.filter(edition => edition.practicePdf).map(edition => `<div><h2>${editionLabel(edition)}</h2>${pdfLink(edition,'practice')}</div>`).join('')}</div><div id="practice-results" class="practice-list" aria-live="polite"></div></div>`;
+  $('#main').innerHTML = `<div class="wrap archive-page">${title(t('practice'),t('practiceIntro'))}<div class="practice-intro"><p>${t('practiceSchedule')}</p></div><form class="filter-bar" id="practice-filters">${categorySelect('practice-category',selectedCategory())}</form><div class="practice-materials">${D.editions.filter(edition => edition.practicePdf).map(edition => `<div><h2>${editionLabel(edition)}</h2>${pdfLink(edition,'practice')}</div>`).join('')}</div><div id="practice-results" class="practice-list" aria-live="polite"></div></div>`;
   const update = () => {
     const id = $('#practice-category').value;
     history.replaceState(null,'','#/antrenament' + (id ? '?categorie=' + id : ''));
