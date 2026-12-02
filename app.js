@@ -58,6 +58,11 @@ function setMenuOpen(open) {
   $('#menu-toggle').setAttribute('aria-label',t(open ? 'closeMenu' : 'menu'));
 }
 function closeMenu() { setMenuOpen(false); }
+// Archive returns automatically when real problem or solution materials are attached.
+function hasPublishedArchive() {
+  const hasPdf = value => value && (typeof value === 'string' || Object.values(value).some(Boolean));
+  return D.problems.length > 0 || D.editions.some(edition => [edition,...(edition.stages || [])].some(item => hasPdf(item.problemsPdf) || hasPdf(item.solutionsPdf)));
+}
 function syncChrome() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(element => { element.innerHTML = t(element.dataset.i18n); });
@@ -66,6 +71,7 @@ function syncChrome() {
   $('meta[name="description"]').content = t('meta');
   const hasPractice = D.practice.length > 0 || D.editions.some(edition => edition.practicePdf);
   document.querySelectorAll('[data-practice-link]').forEach(link => { link.hidden = !hasPractice; });
+  document.querySelectorAll('[data-archive-link]').forEach(link => { link.hidden = !hasPublishedArchive(); });
   document.querySelectorAll('[data-instagram]').forEach(link => { link.href = D.instagramUrl; });
 }
 function changeLanguage(nextLanguage) {
@@ -93,12 +99,19 @@ function init() {
   $('.site-header').addEventListener('focusout',event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
   });
-  window.matchMedia('(max-width: 1240px)').addEventListener('change',closeMenu);
+  window.matchMedia('(max-width: 820px)').addEventListener('change',closeMenu);
   document.querySelectorAll('[data-language]').forEach(button => { button.onclick = () => changeLanguage(button.dataset.language); });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && $('#navigation').classList.contains('open')) { closeMenu(); $('#menu-toggle').focus(); }
   });
-  document.addEventListener('click',event => { if (!event.target.closest('.site-header')) closeMenu(); });
+  document.addEventListener('click',event => {
+    if (!event.target.closest('.site-header')) closeMenu();
+    const faqLink = event.target.closest('a[href="#/regulament?sectiune=intrebari"]');
+    if (faqLink && location.hash === faqLink.getAttribute('href')) {
+      event.preventDefault();
+      $('#questions')?.scrollIntoView({behavior:'instant',block:'start'});
+    }
+  });
   route();
 }
 function selectedEdition() {
@@ -132,19 +145,30 @@ function route() {
     history.replaceState(null,'','#/despre-concurs');
     page = 'despre-concurs';
   }
+  if (page === 'intrebari') {
+    history.replaceState(null,'','#/regulament?sectiune=intrebari');
+    page = 'regulament';
+  }
+  if (page === 'arhiva' && !hasPublishedArchive()) {
+    history.replaceState(null,'','#/');
+    page = '';
+  }
   const previous = currentPage;
   currentPage = page;
   revealObserver?.disconnect();
   closeMenu();
-  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage,intrebari:faqPage};
+  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
   (routes[page] || notFound)();
   revealContent();
   document.querySelectorAll('#navigation a').forEach(link => link.getAttribute('href') === '#/' + (page === 'editie' ? 'arhiva' : page) ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
-  const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition',intrebari:'faq'};
+  const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition'};
   document.title = 'Pascal — ' + (page === 'editie' ? $('#main h1').textContent : t(titles[page] || 'notFound'));
   renderedUrl = location.href;
   renderedLanguage = language;
   if (previous !== page) { window.scrollTo({top:0,left:0,behavior:'instant'}); $('#main').focus({preventScroll:true}); }
+  if (page === 'regulament' && params().get('sectiune') === 'intrebari') {
+    requestAnimationFrame(() => $('#questions')?.scrollIntoView({behavior:'instant',block:'start'}));
+  }
 }
 function title(heading, intro) {
   return `<div class="page-intro"><h1 class="reveal">${heading}</h1><p class="reveal">${intro}</p></div>`;
@@ -167,7 +191,7 @@ function contestAbout() {
   $('#main').innerHTML = `<div class="wrap contest-about-page">
     ${title(t('about'),t('aboutIntro'))}
     <section class="contest-purpose" aria-labelledby="purpose-heading"><h2 class="reveal" id="purpose-heading">${t('purposeTitle')}</h2><div class="about-text"><p class="reveal">${t('aboutPurpose')}</p><p class="reveal">${t('aboutObjectives')}</p></div></section>
-    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p><a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')} <span aria-hidden="true">↗</span></a></div></section>
+    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p>${hasPublishedArchive() ? `<a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')}</a>` : ''}</div></section>
   </div>`;
 }
 function pdfLink(edition, type) {
@@ -180,7 +204,7 @@ function pdfLink(edition, type) {
   return safePath ? `<a class="button${variant}" href="${escapeHTML(path)}" target="_blank" rel="noopener" aria-label="${context} (${t('newTab')})">${text}</a>` : `<button class="button${variant}" disabled aria-label="${context}, ${t('unavailable')}">${text}</button>`;
 }
 function upcomingEdition(edition, heading = 'h2') {
-  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${formatDate(edition.date)}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')} <span aria-hidden="true">↗</span></a></div></article>`;
+  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${formatDate(edition.date)}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div></article>`;
 }
 function editionCard(edition) {
   if (edition.status === 'upcoming') return upcomingEdition(edition,'h3');
