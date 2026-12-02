@@ -62,6 +62,9 @@ function syncChrome() {
   document.querySelectorAll('[data-i18n-aria]').forEach(element => { element.setAttribute('aria-label',t(element.dataset.i18nAria)); });
   document.querySelectorAll('[data-language]').forEach(button => { button.setAttribute('aria-pressed',String(button.dataset.language === language)); });
   $('meta[name="description"]').content = t('meta');
+  const hasPractice = D.practice.length > 0 || D.editions.some(edition => edition.practicePdf);
+  document.querySelectorAll('[data-practice-link]').forEach(link => { link.hidden = !hasPractice; });
+  document.querySelectorAll('[data-instagram]').forEach(link => { link.href = D.instagramUrl; });
 }
 function changeLanguage(nextLanguage) {
   if (nextLanguage === language) return;
@@ -129,11 +132,11 @@ function route() {
   currentPage = page;
   revealObserver?.disconnect();
   closeMenu();
-  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
+  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage,intrebari:faqPage};
   (routes[page] || notFound)();
   revealContent();
   document.querySelectorAll('#navigation a').forEach(link => link.getAttribute('href') === '#/' + (page === 'editie' ? 'arhiva' : page) ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
-  const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition'};
+  const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition',intrebari:'faq'};
   document.title = 'Pascal — ' + (page === 'editie' ? $('#main h1').textContent : t(titles[page] || 'notFound'));
   renderedUrl = location.href;
   renderedLanguage = language;
@@ -143,15 +146,18 @@ function title(heading, intro) {
   return `<div class="page-intro"><h1 class="reveal">${heading}</h1><p class="reveal">${intro}</p></div>`;
 }
 function home() {
-  $('#main').innerHTML = `<div class="wrap">
-    <section class="hero">
-      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><a class="button accent reveal" href="#/inscriere">${t('registration')}</a></div>
-      <div class="hero-format"><h2 class="reveal">${t('categories')}</h2><ul class="category-list">${D.categories.map(category => `<li class="category-item reveal"><span class="category-grade">${categoryLabel(category)}</span></li>`).join('')}</ul><p class="reveal">${t('calendar')}</p></div>
+  const edition = D.editions[0], formUrl = registrationUrl(edition);
+  $('#main').innerHTML = `<div class="wrap home-page">
+    <section class="hero home-hero">
+      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
+      <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${eventFacts(edition)}</div>
     </section>
-    <section class="home-section"><div class="section-head"><h2 class="reveal">${t('firstEdition')}</h2><p class="reveal">${t('firstEditionIntro')}</p></div><div class="edition-list">${D.editions.map(editionCard).join('')}</div></section>
-    <section class="home-section"><div class="section-head"><h2 class="reveal">${t('news')}</h2><a class="text-link reveal" data-ui href="#/noutati">${t('allNews')} <span aria-hidden="true">↗</span></a></div>${newsItems(D.news.slice(0,1))}</section>
-    <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')} <span aria-hidden="true">↗</span></a></div></section>
+    <div class="category-band"><p class="reveal">${t('chooseCategoryText')}</p></div>
+    <section class="home-section"><div class="section-head"><h2 class="reveal">${t('news')}</h2><a class="text-link reveal" data-ui href="#/noutati">${t('allNews')}</a></div>${newsItems(D.news.slice(0,1))}</section>
+    <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection()}
+    ${faqSection()}
+    ${contactSection()}
   </div>`;
 }
 function contestAbout() {

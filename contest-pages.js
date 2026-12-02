@@ -20,15 +20,42 @@ function venueSection() {
   const venue = D.venue, query = encodeURIComponent(venue.mapQuery);
   return `<section class="venue-section" aria-labelledby="venue-heading"><div class="venue-copy"><h2 class="reveal" id="venue-heading">${t('venueTitle')}</h2><p class="venue-name reveal">${escapeHTML(localValue(venue.name))}</p><address class="reveal">${escapeHTML(localValue(venue.address))}</address><div class="venue-links" data-ui><a class="text-link reveal" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">${t('openMap')}</a><a class="text-link reveal" href="https://www.google.com/maps/dir/?api=1&destination=${query}" target="_blank" rel="noopener">${t('directions')}</a></div><a class="venue-source reveal" href="${escapeHTML(venue.sourceUrl)}" target="_blank" rel="noopener">${t('venueSource')}</a></div><iframe class="venue-map" title="${t('mapTitle')}" src="https://maps.google.com/maps?q=${query}&z=16&output=embed&hl=${language}" width="640" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>`;
 }
+function registrationUrl(edition) {
+  const url = localValue(edition.registrationUrl);
+  return typeof url === 'string' && /^https:\/\//.test(url) ? url : '';
+}
+function durationLabel(edition) {
+  return plural(edition.durationMinutes / 60,'oră','ore','час','часа','часов');
+}
+function eventFacts(edition) {
+  const time = new Intl.DateTimeFormat(language === 'ro' ? 'ro-MD' : 'ru-MD',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Chisinau'}).format(new Date(edition.registrationOpens));
+  return `<p class="event-date reveal"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><dl class="event-facts reveal"><div><dt>${t('registrationAtVenue')}</dt><dd><time datetime="${edition.registrationOpens}">${time}</time></dd></div><div><dt>${t('duration')}</dt><dd>${durationLabel(edition)}</dd></div><div><dt>${t('venueTitle')}</dt><dd>${escapeHTML(localValue(D.venue.name))}<span class="event-address">${escapeHTML(localValue(D.venue.address))}</span></dd></div></dl>`;
+}
 function registrationContent(edition) {
-  return `<section class="participation-panel" aria-labelledby="registration-heading"><div><h2 class="reveal" id="registration-heading">${t('registrationTitle')}</h2><p class="panel-status reveal">${editionLabel(edition)}</p></div><div class="about-text"><p class="reveal">${t('registrationOnsite')}</p><dl class="schedule-facts reveal"><div><dt>${t('eventDate')}</dt><dd><time datetime="${edition.date}">${formatDate(edition.date)}</time></dd></div><div><dt>${t('registrationOpens')}</dt><dd><time datetime="${edition.registrationOpens}">${new Intl.DateTimeFormat(language === 'ro' ? 'ro-MD' : 'ru-MD',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Chisinau'}).format(new Date(edition.registrationOpens))}</time></dd></div><div><dt>${t('venueTitle')}</dt><dd>${escapeHTML(localValue(D.venue.name))}</dd></div></dl><p class="sample-label reveal">${t('allTimes')}</p></div></section>`;
+  const url = registrationUrl(edition);
+  return `<section class="participation-panel registration-panel" aria-labelledby="registration-heading"><div class="registration-copy"><h2 class="reveal" id="registration-heading">${t('registrationTitle')}</h2><p class="reveal">${t('registrationOnsite')}</p>${url ? `<a class="button reveal" href="${escapeHTML(url)}" target="_blank" rel="noopener">${t('openForm')}</a>` : ''}</div><div>${eventFacts(edition)}<p class="sample-label reveal">${t('allTimes')}</p></div></section>`;
 }
 function registrationPage() {
   const edition = D.editions.find(item => item.id === selectedEdition());
-  $('#main').innerHTML = `<div class="wrap content-page">${title(t('registration'),t('registrationIntro'))}${registrationContent(edition)}<section class="editorial-section"><h2 class="reveal">${t('howParticipate')}</h2><div class="editorial-list"><article><h3 class="reveal">${t('chooseCategory')}</h3><p class="reveal">${t('chooseCategoryText')}</p></article><article><h3 class="reveal">${t('registerStep')}</h3><p class="reveal">${t('registerStepText')}</p></article><article><h3 class="reveal">${t('onsiteStage')}</h3><p class="reveal">${t('onsiteText')}</p></article></div></section><div class="page-actions" data-ui><a class="button reveal" href="#/regulament">${t('readRules')}</a><a class="text-link reveal" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div>${venueSection()}</div>`;
+  $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationIntro'))}${registrationContent(edition)}<section class="participant-guide"><div><h2 class="reveal">${t('materialsTitle')}</h2><p class="reveal">${t('materialsText')}</p></div><div><h2 class="reveal">${t('keyRulesTitle')}</h2><p class="reveal">${t('keyRulesText')}</p><a class="text-link reveal" data-ui href="#/regulament">${t('readRules')}</a></div></section>${venueSection()}${faqSection()}${contactSection()}</div>`;
+}
+const faqKeys = ['faqWho','faqSignup','faqDuration','faqMaterials','faqDevices','faqLanguages','faqResults','faqContact'];
+function faqItems(keys = faqKeys) {
+  return `<div class="faq-list">${keys.map(key => `<details class="faq-item" id="${key}"><summary>${t(key)}</summary><p>${t(key+'Answer')}</p></details>`).join('')}</div>`;
+}
+function faqSection() {
+  return `<section class="faq-section"><div class="section-head"><h2 class="reveal">${t('faq')}</h2><a class="text-link" data-ui href="#/intrebari">${t('allFaq')}</a></div>${faqItems(['faqSignup','faqDuration','faqDevices'])}</section>`;
+}
+function faqPage() {
+  const url = registrationUrl(D.editions[0]);
+  $('#main').innerHTML = `<div class="wrap content-page faq-page">${title(t('faq'),t('faqIntro'))}${faqItems()}<div class="page-actions" data-ui><a class="button" href="${escapeHTML(url)}" target="_blank" rel="noopener">${t('onlineSignup')}</a><a class="text-link" href="#/regulament">${t('readRules')}</a></div>${contactSection()}</div>`;
+}
+function contactSection() {
+  return `<section class="contact-band"><div><h2 class="reveal">${t('contact')}</h2><p class="reveal">${t('contactIntro')}</p></div><a class="contact-link reveal" href="${escapeHTML(D.instagramUrl)}" target="_blank" rel="noopener">Instagram<br><strong>@concurspascal</strong></a></section>`;
 }
 function rulesPage() {
-  $('#main').innerHTML = `<div class="wrap content-page">${title(t('rules'),t('rulesIntro'))}<section class="editorial-section rules-section"><h2 class="reveal">${t('confirmedInfo')}</h2><div class="editorial-list"><article><h3 class="reveal">${t('firstEdition')}</h3><p class="reveal">${t('rulesConfirmed')}</p></article><article><h3 class="reveal">${t('rulesCategoriesTitle')}</h3><p class="reveal">${t('rulesCategories')}</p></article><article><h3 class="reveal">${t('rulesPublicationTitle')}</h3><p class="reveal">${t('rulesPublication')}</p></article></div></section><div class="page-actions" data-ui><a class="button reveal" href="#/inscriere">${t('registration')}</a></div></div>`;
+  const pdf = D.rules.pdfs[language];
+  $('#main').innerHTML = `<div class="wrap content-page rules-page">${title(t('rules'),t('rulesIntro'))}<div class="rules-actions" data-ui><a class="button" href="${escapeHTML(pdf)}" download>${t('rulesPdf')}</a><p>${t('duration')}: <strong>${durationLabel(D.editions[0])}</strong></p></div><div class="rules-document">${D.rules.sections.map((section,index) => `<section class="rule-section" aria-labelledby="rule-${section.id}"><h2 id="rule-${section.id}">${index+1}. ${escapeHTML(localValue(section.title))}</h2><ol>${section.items[language].map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ol></section>`).join('')}</div><p class="rules-basis">${t('rulesBasis')} <a href="${escapeHTML(D.rules.sourceUrl)}" target="_blank" rel="noopener">${t('rulesSource')}</a></p><div class="page-actions" data-ui><a class="button" href="#/inscriere">${t('registration')}</a></div></div>`;
 }
 function newsItems(items) {
   if (!items.length) return `<p class="notice">${t('noNews')}</p>`;
