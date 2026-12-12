@@ -108,12 +108,12 @@ window.PASCAL = {
         "items": {
           "ro": [
             "Pascal este un concurs individual de matematică, cu o ediție în fiecare lună. Elevii participă în categoria clasei în care studiază: V–VI, VII–VIII, IX–X sau XI–XII.",
-            "Prima ediție are loc pe 12 decembrie 2026, cu prezență fizică la Liceul Teoretic „Orizont”, filiala Durlești, str. Nicolae Dimo 22. Înscrierea se completează prin formularul Google Forms, iar înregistrarea la liceu începe la ora 11:00.",
+            "Data, locul și detaliile înscrierii pentru fiecare ediție se anunță pe site-ul concursului. Înscrierea se face conform indicațiilor organizatorilor.",
             "Proba durează 4 ore (240 de minute), din momentul semnalului de începere dat de supraveghetori. Ora de începere și ora de încheiere se comunică în sală. Subiectele și soluțiile pot fi redactate în română sau rusă."
           ],
           "ru": [
             "Pascal — индивидуальный конкурс по математике, который проводится раз в месяц. Участник выступает в категории своего класса: 5–6, 7–8, 9–10 или 11–12 классы.",
-            "Первый конкурс состоится 12 декабря 2026 года очно в Теоретическом лицее «Orizont», филиал Дурлешты, ул. Николае Димо, 22. Заявка заполняется через Google Forms; регистрация в лицее начинается в 11:00.",
+            "Дата, место и порядок регистрации для каждого конкурса объявляются на сайте. Заявка подаётся в соответствии с указаниями организаторов.",
             "На работу отводится 4 часа (240 минут) с момента сигнала о начале. Время начала и окончания объявляют в аудитории. Задания и решения доступны на румынском и русском языках."
           ]
         }
