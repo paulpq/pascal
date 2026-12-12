@@ -9,8 +9,8 @@ window.PASCAL = {
       "monthName": "Decembrie",
       "label": "Decembrie 2026",
       "year": 2026,
-      "status": "upcoming",
-      "problemCount": null,
+      "status": "completed",
+      "problemCount": 4,
       "stages": [
         {
           "id": "onsite",
@@ -22,11 +22,394 @@ window.PASCAL = {
       "date": "2026-12-12",
       "registrationOpens": "2026-12-12T11:00:00+02:00",
       "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLScw7uXe9tqTJXSmrzIIzKrl6SNh-JOqeP6doPPUxWOaI0fg5A/viewform",
-      "durationMinutes": 240
+      "durationMinutes": 240,
+      "materials": {
+        "5-6": "pdf/editia-1/Pascal-Editia-I-V-VI",
+        "7-8": "pdf/editia-1/Pascal-Editia-I-VII-VIII",
+        "9-10": "pdf/editia-1/Pascal-Editia-I-IX-X",
+        "11-12": "pdf/editia-1/Pascal-Editia-I-XI-XII"
+      },
+      "gallery": [
+        3,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
     }
   ],
   "problems": [],
-  "results": [],
+  "results": [
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 1,
+      "name": "Midoni Artiom",
+      "grade": 6,
+      "problemScores": [
+        4,
+        7,
+        4,
+        5
+      ],
+      "score": 20
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 2,
+      "name": "Rusu Liviu",
+      "grade": 6,
+      "problemScores": [
+        4,
+        5,
+        7,
+        3
+      ],
+      "score": 19
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 3,
+      "name": "Olaru Sofia",
+      "grade": 6,
+      "problemScores": [
+        7,
+        5,
+        2,
+        2
+      ],
+      "score": 16
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Andronic Nathaniel",
+      "grade": 6,
+      "problemScores": [
+        4,
+        3,
+        3,
+        1
+      ],
+      "score": 11
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Guzun Cristian",
+      "grade": 6,
+      "problemScores": [
+        3,
+        3,
+        1,
+        4
+      ],
+      "score": 11
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 6,
+      "name": "Rodideal Alexandru",
+      "grade": 6,
+      "problemScores": [
+        null,
+        null,
+        0,
+        0
+      ],
+      "score": 0
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 1,
+      "name": "Evtodienco Bogdan",
+      "grade": 8,
+      "problemScores": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "score": 28
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 2,
+      "name": "Tonu Ilinca",
+      "grade": 8,
+      "problemScores": [
+        7,
+        4,
+        7,
+        3
+      ],
+      "score": 21
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 3,
+      "name": "Ermicioi Maxim",
+      "grade": 7,
+      "problemScores": [
+        0,
+        7,
+        7,
+        6
+      ],
+      "score": 20
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Rosca Nichita",
+      "grade": 7,
+      "problemScores": [
+        2,
+        2,
+        0,
+        7
+      ],
+      "score": 11
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Trohin Mihail",
+      "grade": 8,
+      "problemScores": [
+        0,
+        3,
+        7,
+        1
+      ],
+      "score": 11
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Șișianu Amanda",
+      "grade": 7,
+      "problemScores": [
+        0,
+        4,
+        4,
+        3
+      ],
+      "score": 11
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 7,
+      "name": "Cojocari Kirill",
+      "grade": 8,
+      "problemScores": [
+        0,
+        2,
+        1,
+        5
+      ],
+      "score": 8
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 8,
+      "name": "Rusu Ion",
+      "grade": 8,
+      "problemScores": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "score": 6
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 9,
+      "name": "Gonța Daniel",
+      "grade": 8,
+      "problemScores": [
+        2,
+        0,
+        0,
+        3
+      ],
+      "score": 5
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 9,
+      "name": "Corjan Ion",
+      "grade": 7,
+      "problemScores": [
+        1,
+        3,
+        0,
+        1
+      ],
+      "score": 5
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 11,
+      "name": "Botnaru Matei",
+      "grade": 7,
+      "problemScores": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "score": 4
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 11,
+      "name": "Macarevici Mădălina",
+      "grade": 8,
+      "problemScores": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "score": 4
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 13,
+      "name": "Gonța Gloria",
+      "grade": 7,
+      "problemScores": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "score": 3
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 13,
+      "name": "Munteanu Daniil",
+      "grade": 7,
+      "problemScores": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "score": 3
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 1,
+      "name": "Mereuță Vasile",
+      "grade": 9,
+      "problemScores": [
+        7,
+        4,
+        7,
+        7
+      ],
+      "score": 25
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 2,
+      "name": "Mereuță Gabriel",
+      "grade": 10,
+      "problemScores": [
+        7,
+        6,
+        1,
+        7
+      ],
+      "score": 21
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 3,
+      "name": "Ababii Teodor",
+      "grade": 10,
+      "problemScores": [
+        6,
+        3,
+        6,
+        0
+      ],
+      "score": 15
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 4,
+      "name": "Vrabie Laurențiu",
+      "grade": 10,
+      "problemScores": [
+        0,
+        2,
+        7,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 5,
+      "name": "Octavian Cristian Leva",
+      "grade": 9,
+      "problemScores": [
+        null,
+        3,
+        1,
+        1
+      ],
+      "score": 5
+    },
+    {
+      "edition": "2026-12",
+      "stage": "onsite",
+      "rank": 1,
+      "name": "Holostenco Andrei",
+      "grade": 11,
+      "problemScores": [
+        7,
+        1,
+        0,
+        5
+      ],
+      "score": 13
+    }
+  ],
   "categories": [
     {
       "id": "5-6",
@@ -63,6 +446,19 @@ window.PASCAL = {
   ],
   "practice": [],
   "news": [
+    {
+      "id": "rezultate-editia-i",
+      "date": "2026-12-12",
+      "edition": "2026-12",
+      "title": {
+        "ro": "Rezultatele ediției I",
+        "ru": "Результаты первого конкурса"
+      },
+      "body": {
+        "ro": "Clasamentul, subiectele, soluțiile, baremele și fotografiile sunt disponibile pe pagina ediției.",
+        "ru": "Результаты, задания, решения, критерии оценивания и фотографии доступны на странице конкурса."
+      }
+    },
     {
       "id": "prima-editie",
       "date": "2026-12-02",

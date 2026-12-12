@@ -21,6 +21,7 @@ function venueSection() {
   return `<section class="venue-section" aria-labelledby="venue-heading"><div class="venue-copy"><h2 class="reveal" id="venue-heading">${t('venueTitle')}</h2><p class="venue-name reveal">${escapeHTML(localValue(venue.name))}</p><address class="reveal">${escapeHTML(localValue(venue.address))}</address><div class="venue-links" data-ui><a class="text-link reveal" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">${t('openMap')}</a><a class="text-link reveal" href="https://www.google.com/maps/dir/?api=1&destination=${query}" target="_blank" rel="noopener">${t('directions')}</a></div><a class="venue-source reveal" href="${escapeHTML(venue.sourceUrl)}" target="_blank" rel="noopener">${t('venueSource')}</a></div><iframe class="venue-map" title="${t('mapTitle')}" src="https://maps.google.com/maps?q=${query}&z=16&output=embed&hl=${language}" width="640" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>`;
 }
 function registrationUrl(edition) {
+  if (edition.status === 'completed') return '';
   const url = localValue(edition.registrationUrl);
   return typeof url === 'string' && /^https:\/\//.test(url) ? url : '';
 }
@@ -37,6 +38,10 @@ function registrationContent(edition) {
 }
 function registrationPage() {
   const edition = D.editions.find(item => item.id === selectedEdition());
+  if (edition.status === 'completed') {
+    $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationClosed'))}<div class="page-actions"><a class="button" href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div>${contactSection()}</div>`;
+    return;
+  }
   $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationIntro'))}${registrationContent(edition)}<section class="participant-guide"><div><h2 class="reveal">${t('materialsTitle')}</h2><p class="reveal">${t('materialsText')}</p></div><div><h2 class="reveal">${t('keyRulesTitle')}</h2><p class="reveal">${t('keyRulesText')}</p><a class="text-link reveal" data-ui href="#/regulament">${t('readRules')}</a></div></section>${venueSection()}${faqSection()}${contactSection()}</div>`;
 }
 const faqKeys = ['faqWho','faqSignup','faqDuration','faqMaterials','faqDevices','faqLanguages','faqResults','faqContact'];
@@ -77,7 +82,9 @@ function rankingGroups(edition,stage,categories,results,heading = 'h2') {
   const count = problemColumnCount(edition,stageResults(edition,stage));
   return categories.map(category => {
     const rows = results.filter(result => category.grades.includes(+result.grade)).sort((a,b) => a.rank-b.rank);
-    return `<section class="ranking-group"><${heading}>${categoryTitle(category)}</${heading}>${rows.length ? `<div class="table-scroll"><table class="results-table"><caption class="sr-only">${t('contestResults')} · ${editionLabel(edition)} · ${stageName(stage)} · ${categoryTitle(category)}</caption><thead><tr>${['rank','participant','grade','school'].map(key => `<th scope="col">${t(key)}</th>`).join('')}${Array.from({length:count},(_,index) => `<th scope="col" aria-label="${t('problem')} ${index+1}">${t('problemPrefix')}${index+1}</th>`).join('')}<th scope="col">${t('score')}</th><th scope="col">${t('award')}</th></tr></thead><tbody>${rows.map(result => `<tr class="${result.rank <= 3 ? 'top-result' : ''} ${!result.award || result.award === '—' ? 'no-award' : ''}"><td class="result-rank"><span class="rank-number">${escapeHTML(result.rank)}</span></td><td class="result-name">${escapeHTML(result.name)}</td><td class="result-grade" data-grade-prefix="${t('grade')} ">${escapeHTML(gradeLabel(result.grade))}</td><td class="result-school">${escapeHTML(result.school)}</td>${scoreCells(result,count)}<td class="result-total" data-score-unit="${scoreUnit(resultScore(result))}"><span class="score-value">${escapeHTML(resultScore(result))}</span></td><td class="result-award">${escapeHTML(awardLabel(result.award))}</td></tr>`).join('')}</tbody></table></div>` : `<p class="notice">${t('resultsPending')}</p>`}</section>`;
+    const hasSchool = rows.some(result => result.school);
+    const hasAward = rows.some(result => result.award && result.award !== '—');
+    return `<section class="ranking-group"><${heading}>${categoryTitle(category)}</${heading}>${rows.length ? `<div class="table-scroll"><table class="results-table"><caption class="sr-only">${t('contestResults')} · ${editionLabel(edition)} · ${stageName(stage)} · ${categoryTitle(category)}</caption><thead><tr>${['rank','participant','grade',...(hasSchool ? ['school'] : [])].map(key => `<th scope="col">${t(key)}</th>`).join('')}${Array.from({length:count},(_,index) => `<th scope="col" aria-label="${t('problem')} ${index+1}">${t('problemPrefix')}${index+1}</th>`).join('')}<th scope="col">${t('score')}</th>${hasAward ? `<th scope="col">${t('award')}</th>` : ''}</tr></thead><tbody>${rows.map(result => `<tr class="${result.rank <= 3 ? 'top-result' : ''} ${!result.award || result.award === '—' ? 'no-award' : ''}"><td class="result-rank"><span class="rank-number">${escapeHTML(result.rank)}</span></td><td class="result-name">${escapeHTML(result.name)}</td><td class="result-grade" data-grade-prefix="${t('grade')} ">${escapeHTML(gradeLabel(result.grade))}</td>${hasSchool ? `<td class="result-school">${escapeHTML(result.school || '—')}</td>` : ''}${scoreCells(result,count)}<td class="result-total" data-score-unit="${scoreUnit(resultScore(result))}"><span class="score-value">${escapeHTML(resultScore(result))}</span></td>${hasAward ? `<td class="result-award">${escapeHTML(awardLabel(result.award))}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : `<p class="notice">${t('resultsPending')}</p>`}</section>`;
   }).join('');
 }
 function resultsCsv(edition,stage,results) {
@@ -103,10 +110,38 @@ function rankingPage() {
   };
   $('#ranking-filters').onsubmit = event => event.preventDefault(); $('#ranking-filters').oninput = update; update();
 }
+function editionMaterials(edition) {
+  const rows = D.categories.filter(category => edition.materials[category.id]).map(category => {
+    const prefix = edition.materials[category.id];
+    const materials = {problemsPdf: prefix + '-probleme.pdf', solutionsPdf: prefix + '-solutii.pdf', markingPdf: prefix + '-barem.pdf'};
+    const heading = categoryTitle(category);
+    return `<div class="edition-material-row"><h3>${heading}</h3><div class="edition-actions">${['problems','solutions','marking'].map(type => pdfLink(materials,type,heading)).join('')}</div></div>`;
+  }).join('');
+  return `<section class="edition-materials" aria-labelledby="materials-heading"><h2 id="materials-heading">${t('editionMaterials')}</h2><p>${t('materialsLanguage')}</p>${rows}</section>`;
+}
+function editionGallery(edition) {
+  const photos = edition.gallery.map((number,index) => {
+    const alt = t(number <= 4 ? 'galleryAwards' : 'galleryContest', {number:index+1});
+    const image = `assets/editia-1/${number}`;
+    return `<a href="${image}.webp" target="_blank" rel="noopener"><img src="${image}-thumb.webp" loading="lazy" decoding="async" alt="${escapeHTML(alt)}"></a>`;
+  }).join('');
+  return `<section class="edition-gallery" aria-labelledby="gallery-heading"><h2 id="gallery-heading">${t('galleryTitle')}</h2><div class="gallery-grid">${photos}</div></section>`;
+}
 function editionPage() {
   const id = params().get('editie') || D.editions[0]?.id, edition = D.editions.find(item => item.id === id);
   if (!edition) { notFound(); return; }
   const index = D.editions.indexOf(edition), adjacent = [D.editions[index+1],D.editions[index-1]], stages = editionStages(edition);
+  if (edition.status === 'completed' && edition.materials) {
+    $('#main').innerHTML = `<div class="wrap content-page edition-page">
+      ${title(t('firstEdition'),formatDate(edition.date))}
+      <div class="edition-state"><p class="upcoming-status reveal">${escapeHTML(localValue(D.venue.name))}</p><a class="text-link reveal" href="#/arhiva">${t('backArchive')}</a></div>
+      ${editionMaterials(edition)}
+      <section class="edition-published-results"><div class="section-head"><h2>${t('editionResultsTitle')}</h2><a class="button secondary" href="#/clasament?editie=${edition.id}">${t('viewStageResults')}</a></div></section>
+      ${edition.gallery?.length ? editionGallery(edition) : ''}
+    </div>`;
+    document.title = 'Pascal — ' + t('firstEdition');
+    return;
+  }
   $('#main').innerHTML = `<div class="wrap content-page edition-page">${title(editionLabel(edition),t('firstEditionOnly'))}<div class="edition-state"><p class="upcoming-status reveal">${formatDate(edition.date)}</p>${hasPublishedArchive() ? `<a class="text-link reveal" data-ui href="#/arhiva">${t('backArchive')}</a>` : ''}</div><section class="editorial-section"><h2 class="reveal">${t('editionCalendar')}</h2><div class="editorial-list">${(edition.stages || []).map(stage => `<article class="stage-entry"><h3 class="reveal">${stageName(stage.id)}</h3><div class="about-text"><p class="stage-date reveal">${formatDate(stage.date)}</p><p class="reveal">${t('onsiteText')}</p>${stage.problemsPdf || stage.solutionsPdf ? `<div class="edition-actions reveal" data-ui>${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'problems')}${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'solutions')}</div>` : `<p class="sample-label reveal">${t('upcomingMaterials')}</p>`}<a class="text-link reveal" data-ui href="#/clasament?editie=${edition.id}&etapa=${stage.id}">${t('viewStageResults')}</a></div></article>`).join('')}</div></section><section class="edition-signup"><div><h2 class="reveal">${t('registrationDetails')}</h2><p class="reveal">${t('registrationDetailsText')}</p></div><a class="button reveal" href="#/inscriere?editie=${edition.id}">${t('registration')}</a></section>${venueSection()}<section class="edition-published-results"><h2 class="reveal">${t('editionResultsTitle')}</h2>${stages.some(stage => stageResults(edition,stage).length) ? stages.map(stage => { const results = stageResults(edition,stage); return results.length ? `<details class="solution" id="edition-results-${stage}"><summary>${stageName(stage)}</summary>${rankingGroups(edition,stage,D.categories,results,'h3')}</details>` : ''; }).join('') : `<p class="reveal">${t('editionResultsPending')}</p>`}</section>${adjacent.some(Boolean) ? `<nav class="edition-pagination" aria-label="${t('archive')}">${adjacent.map((item,i) => item ? `<a class="text-link" data-ui href="#/editie?editie=${item.id}">${t(i ? 'nextEdition' : 'previousEdition')}: ${editionLabel(item)}</a>` : '').join('')}</nav>` : ''}</div>`;
   document.title = 'Pascal — ' + editionLabel(edition);
 }

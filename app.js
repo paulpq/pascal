@@ -61,7 +61,7 @@ function closeMenu() { setMenuOpen(false); }
 // Archive returns automatically when real problem or solution materials are attached.
 function hasPublishedArchive() {
   const hasPdf = value => value && (typeof value === 'string' || Object.values(value).some(Boolean));
-  return D.problems.length > 0 || D.editions.some(edition => [edition,...(edition.stages || [])].some(item => hasPdf(item.problemsPdf) || hasPdf(item.solutionsPdf)));
+  return D.problems.length > 0 || D.editions.some(edition => edition.materials || [edition,...(edition.stages || [])].some(item => hasPdf(item.problemsPdf) || hasPdf(item.solutionsPdf)));
 }
 function syncChrome() {
   document.documentElement.lang = language;
@@ -175,11 +175,11 @@ function title(heading, intro) {
   return `<div class="page-intro"><h1 class="reveal">${heading}</h1><p class="reveal">${intro}</p></div>`;
 }
 function home() {
-  const edition = D.editions[0], formUrl = registrationUrl(edition);
+  const edition = D.editions[0], formUrl = registrationUrl(edition), completed = edition.status === 'completed';
   $('#main').innerHTML = `<div class="wrap home-page">
     <section class="hero home-hero">
-      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
-      <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${eventFacts(edition)}</div>
+      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${completed ? '#/clasament?editie=' + edition.id : escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(completed ? 'viewStageResults' : formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
+      <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${completed ? `<p class="event-date reveal"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p class="reveal">${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
     </section>
     <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection()}
@@ -193,13 +193,13 @@ function contestAbout() {
     <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p>${hasPublishedArchive() ? `<a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')}</a>` : ''}</div></section>
   </div>`;
 }
-function pdfLink(edition, type) {
-  const rawPath = ({problems:edition.problemsPdf,solutions:edition.solutionsPdf,practice:edition.practicePdf})[type];
+function pdfLink(edition, type, label = editionLabel(edition)) {
+  const rawPath = ({problems:edition.problemsPdf,solutions:edition.solutionsPdf,practice:edition.practicePdf,marking:edition.markingPdf})[type];
   const path = rawPath && typeof rawPath === 'object' ? rawPath[language] || rawPath.ro : rawPath;
-  const text = t(({problems:'problemsPdf',solutions:'solutionsPdf',practice:'practicePdf'})[type]);
+  const text = t(({problems:'problemsPdf',solutions:'solutionsPdf',practice:'practicePdf',marking:'markingPdf'})[type]);
   const variant = type === 'solutions' ? ' secondary' : '';
   const safePath = typeof path === 'string' && (path.startsWith('pdf/') || /^https:\/\//.test(path));
-  const context = `${text} · ${editionLabel(edition)}`;
+  const context = `${text} · ${label}`;
   return safePath ? `<a class="button${variant}" href="${escapeHTML(path)}" target="_blank" rel="noopener" aria-label="${context} (${t('newTab')})">${text}</a>` : `<button class="button${variant}" disabled aria-label="${context}, ${t('unavailable')}">${text}</button>`;
 }
 function upcomingEdition(edition, heading = 'h2') {
@@ -207,6 +207,9 @@ function upcomingEdition(edition, heading = 'h2') {
 }
 function editionCard(edition) {
   if (edition.status === 'upcoming') return upcomingEdition(edition,'h3');
+  if (edition.materials) {
+    return `<article class="edition-entry reveal" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><a class="button" href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></article>`;
+  }
   return `<article class="edition-entry reveal" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><div class="edition-actions" data-ui>${pdfLink(edition,'problems')}${pdfLink(edition,'solutions')}${edition.practicePdf ? pdfLink(edition,'practice') : ''}</div></article>`;
 }
 function editionOptions(selected, includeAll = false) {
