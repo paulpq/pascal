@@ -200,9 +200,9 @@ function contestAbout() {
   </div>`;
 }
 function pdfLink(edition, type, label = editionLabel(edition)) {
-  const rawPath = ({problems:edition.problemsPdf,solutions:edition.solutionsPdf,practice:edition.practicePdf,marking:edition.markingPdf})[type];
+  const rawPath = ({problems:edition.problemsPdf,solutions:edition.solutionsPdf,practice:edition.practicePdf})[type];
   const path = rawPath && typeof rawPath === 'object' ? rawPath[language] || rawPath.ro : rawPath;
-  const text = t(({problems:'problemsPdf',solutions:'solutionsPdf',practice:'practicePdf',marking:'markingPdf'})[type]);
+  const text = t(({problems:'problemsPdf',solutions:'solutionsPdf',practice:'practicePdf'})[type]);
   const variant = type === 'solutions' ? ' secondary' : '';
   const safePath = typeof path === 'string' && (path.startsWith('pdf/') || /^https:\/\//.test(path));
   const context = `${text} · ${label}`;

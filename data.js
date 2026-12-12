@@ -456,8 +456,8 @@ window.PASCAL = {
         "ru": "Результаты первого конкурса"
       },
       "body": {
-        "ro": "Clasamentul, subiectele, soluțiile, baremele și fotografiile sunt disponibile pe pagina ediției.",
-        "ru": "Результаты, задания, решения, критерии оценивания и фотографии доступны на странице конкурса."
+        "ro": "Clasamentul, subiectele, soluțiile și fotografiile sunt disponibile pe pagina ediției.",
+        "ru": "Результаты, задания, решения и фотографии доступны на странице конкурса."
       }
     },
     {

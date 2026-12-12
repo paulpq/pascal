@@ -127,9 +127,9 @@ function rankingPage() {
 function editionMaterials(edition) {
   const rows = D.categories.filter(category => edition.materials[category.id]).map(category => {
     const prefix = edition.materials[category.id];
-    const materials = {problemsPdf: prefix + '-probleme.pdf', solutionsPdf: prefix + '-solutii.pdf', markingPdf: prefix + '-barem.pdf'};
+    const materials = {problemsPdf: prefix + '-probleme.pdf', solutionsPdf: prefix + '-solutii.pdf'};
     const heading = categoryTitle(category);
-    return `<div class="edition-material-row"><h3>${heading}</h3><div class="edition-actions">${['problems','solutions','marking'].map(type => pdfLink(materials,type,heading)).join('')}</div></div>`;
+    return `<div class="edition-material-row"><h3>${heading}</h3><div class="edition-actions">${['problems','solutions'].map(type => pdfLink(materials,type,heading)).join('')}</div></div>`;
   }).join('');
   return `<section class="edition-materials" aria-labelledby="materials-heading"><h2 id="materials-heading">${t('editionMaterials')}</h2>${language === 'ru' ? `<p>${t('materialsLanguage')}</p>` : ''}${rows}</section>`;
 }

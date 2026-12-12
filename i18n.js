@@ -12,7 +12,6 @@ window.PASCAL_I18N = {
     "nextDate": "Ediția următoare",
     "groupsCount": "{count} categorii",
 
-    "markingPdf": "Barem PDF",
     "materialsLanguage": "Documentele sunt în limba română.",
     "galleryTitle": "Galerie foto",
     "galleryAwards": "Premierea ediției I, fotografia {number}",
@@ -111,7 +110,7 @@ window.PASCAL_I18N = {
     "comingSoon": "În curând",
     "upcomingDetails": "Prima ediție are loc pe 12 decembrie 2026 la Liceul Teoretic „Orizont”, filiala Durlești. Înscrie-te online; înregistrarea la liceu începe la 11:00. Proba durează 4 ore.",
     "upcomingMaterials": "Problemele și soluțiile vor fi disponibile aici după concurs.",
-    "editionMaterials": "Probleme, soluții și bareme",
+    "editionMaterials": "Probleme și soluții",
     "registration": "Înscriere",
     "news": "Noutăți",
     "rules": "Regulament",
@@ -218,7 +217,6 @@ window.PASCAL_I18N = {
     "nextDate": "Следующий конкурс",
     "groupsCount": "Категорий — {count}",
 
-    "markingPdf": "Критерии PDF",
     "materialsLanguage": "Документы на румынском языке.",
     "galleryTitle": "Фотогалерея",
     "galleryAwards": "Награждение первого конкурса, фотография {number}",
@@ -318,7 +316,7 @@ window.PASCAL_I18N = {
     "comingSoon": "Скоро",
     "upcomingDetails": "Первый конкурс состоится 12 декабря 2026 года в Теоретическом лицее «Orizont», филиал Дурлешты. Заполните онлайн-форму; регистрация в лицее начинается в 11:00. На работу отводится 4 часа.",
     "upcomingMaterials": "Задачи и решения появятся здесь после конкурса.",
-    "editionMaterials": "Задачи, решения и критерии оценивания",
+    "editionMaterials": "Задачи и решения",
     "registration": "Регистрация",
     "news": "Новости",
     "rules": "Правила",
