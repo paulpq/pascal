@@ -136,7 +136,7 @@ function editionGallery(edition) {
   const photos = edition.gallery.map((number,index) => {
     const alt = t(number <= 4 ? 'galleryAwards' : 'galleryContest', {number:index+1});
     const image = `assets/editia-1/${number}`;
-    return `<a href="${image}.webp" target="_blank" rel="noopener"><img src="${image}-thumb.webp" loading="lazy" decoding="async" alt="${escapeHTML(alt)}"></a>`;
+    return `<a href="${image}-hd.webp" target="_blank" rel="noopener"><img src="${image}-large.webp" loading="lazy" decoding="async" alt="${escapeHTML(alt)}"></a>`;
   }).join('');
   return `<section class="edition-gallery" aria-labelledby="gallery-heading"><h2 id="gallery-heading">${t('galleryTitle')}</h2><div class="gallery-grid">${photos}</div></section>`;
 }
