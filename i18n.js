@@ -1,6 +1,7 @@
 // Romanian and Russian interface translations.
 window.PASCAL_I18N = {
   "ro": {
+    "absoluteGold": "Aur absolut",
     "resultsAction": "Rezultate",
     "nameSearch": "Caută după nume",
     "noNames": "Nu am găsit niciun participant cu acest nume.",
@@ -206,6 +207,7 @@ window.PASCAL_I18N = {
     "faqContactAnswer": "Prin e-mail la <a href=\"mailto:{email}\">{email}</a> sau pe Instagram @concurspascal. Pe Instagram găsești și anunțurile concursului."
   },
   "ru": {
+    "absoluteGold": "Абсолютное золото",
     "resultsAction": "Результаты",
     "nameSearch": "Поиск по имени",
     "noNames": "Участников с таким именем нет.",

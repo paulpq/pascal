@@ -133,7 +133,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 1,
+      "rank": null,
       "name": "Evtodienco Bogdan",
       "grade": 8,
       "problemScores": [
@@ -147,7 +147,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 2,
+      "rank": 1,
       "name": "Tonu Ilinca",
       "grade": 8,
       "problemScores": [
@@ -161,7 +161,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 3,
+      "rank": 2,
       "name": "Ermicioi Maxim",
       "grade": 7,
       "problemScores": [
@@ -175,7 +175,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 4,
+      "rank": 3,
       "name": "Rosca Nichita",
       "grade": 7,
       "problemScores": [
@@ -189,7 +189,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 4,
+      "rank": 3,
       "name": "Trohin Mihail",
       "grade": 8,
       "problemScores": [
@@ -203,7 +203,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 4,
+      "rank": 3,
       "name": "Șișianu Amanda",
       "grade": 7,
       "problemScores": [
@@ -217,7 +217,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 7,
+      "rank": 6,
       "name": "Cojocari Kirill",
       "grade": 8,
       "problemScores": [
@@ -231,7 +231,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 8,
+      "rank": 7,
       "name": "Rusu Ion",
       "grade": 8,
       "problemScores": [
@@ -245,7 +245,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 9,
+      "rank": 8,
       "name": "Gonța Daniel",
       "grade": 8,
       "problemScores": [
@@ -259,7 +259,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 9,
+      "rank": 8,
       "name": "Corjan Ion",
       "grade": 7,
       "problemScores": [
@@ -273,7 +273,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 11,
+      "rank": 10,
       "name": "Botnaru Matei",
       "grade": 7,
       "problemScores": [
@@ -287,7 +287,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 11,
+      "rank": 10,
       "name": "Macarevici Mădălina",
       "grade": 8,
       "problemScores": [
@@ -301,7 +301,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 13,
+      "rank": 12,
       "name": "Gonța Gloria",
       "grade": 7,
       "problemScores": [
@@ -315,7 +315,7 @@ window.PASCAL = {
     {
       "edition": "2026-12",
       "stage": "onsite",
-      "rank": 13,
+      "rank": 12,
       "name": "Munteanu Daniil",
       "grade": 7,
       "problemScores": [
@@ -334,11 +334,11 @@ window.PASCAL = {
       "grade": 9,
       "problemScores": [
         7,
-        4,
+        7,
         7,
         7
       ],
-      "score": 25
+      "score": 28
     },
     {
       "edition": "2026-12",
