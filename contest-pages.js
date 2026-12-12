@@ -18,7 +18,7 @@ function stageSelect(edition, selected) {
 }
 function venueSection() {
   const venue = D.venue, query = encodeURIComponent(venue.mapQuery);
-  return `<section class="venue-section" aria-labelledby="venue-heading"><div class="venue-copy"><h2 class="reveal" id="venue-heading">${t('venueTitle')}</h2><p class="venue-name reveal">${escapeHTML(localValue(venue.name))}</p><address class="reveal">${escapeHTML(localValue(venue.address))}</address><div class="venue-links" data-ui><a class="text-link reveal" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">${t('openMap')}</a><a class="text-link reveal" href="https://www.google.com/maps/dir/?api=1&destination=${query}" target="_blank" rel="noopener">${t('directions')}</a></div><a class="venue-source reveal" href="${escapeHTML(venue.sourceUrl)}" target="_blank" rel="noopener">${t('venueSource')}</a></div><iframe class="venue-map" title="${t('mapTitle')}" src="https://maps.google.com/maps?q=${query}&z=16&output=embed&hl=${language}" width="640" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>`;
+  return `<section class="venue-section" aria-labelledby="venue-heading"><div class="venue-copy"><h2 id="venue-heading">${t('venueTitle')}</h2><p class="venue-name">${escapeHTML(localValue(venue.name))}</p><address>${escapeHTML(localValue(venue.address))}</address><div class="venue-links" data-ui><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">${t('openMap')}</a><a class="text-link" href="https://www.google.com/maps/dir/?api=1&destination=${query}" target="_blank" rel="noopener">${t('directions')}</a></div><a class="venue-source" href="${escapeHTML(venue.sourceUrl)}" target="_blank" rel="noopener">${t('venueSource')}</a></div><iframe class="venue-map" title="${t('mapTitle')}" src="https://maps.google.com/maps?q=${query}&z=16&output=embed&hl=${language}" width="640" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>`;
 }
 function registrationUrl(edition) {
   if (edition.status === 'completed') return '';
@@ -30,11 +30,11 @@ function durationLabel(edition) {
 }
 function eventFacts(edition) {
   const time = new Intl.DateTimeFormat(language === 'ro' ? 'ro-MD' : 'ru-MD',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Chisinau'}).format(new Date(edition.registrationOpens));
-  return `<p class="event-date reveal"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><dl class="event-facts reveal"><div><dt>${t('registrationAtVenue')}</dt><dd><time datetime="${edition.registrationOpens}">${time}</time></dd></div><div><dt>${t('duration')}</dt><dd>${durationLabel(edition)}</dd></div><div><dt>${t('venueTitle')}</dt><dd>${escapeHTML(localValue(D.venue.name))}<span class="event-address">${escapeHTML(localValue(D.venue.address))}</span></dd></div></dl>`;
+  return `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><dl class="event-facts"><div><dt>${t('registrationAtVenue')}</dt><dd><time datetime="${edition.registrationOpens}">${time}</time></dd></div><div><dt>${t('duration')}</dt><dd>${durationLabel(edition)}</dd></div><div><dt>${t('venueTitle')}</dt><dd>${escapeHTML(localValue(D.venue.name))}<span class="event-address">${escapeHTML(localValue(D.venue.address))}</span></dd></div></dl>`;
 }
 function registrationContent(edition) {
   const url = registrationUrl(edition);
-  return `<section class="participation-panel registration-panel" aria-labelledby="registration-heading"><div class="registration-copy"><h2 class="reveal" id="registration-heading">${t('registrationTitle')}</h2><p class="reveal">${t('registrationOnsite')}</p>${url ? `<a class="button reveal" href="${escapeHTML(url)}" target="_blank" rel="noopener">${t('openForm')}</a>` : ''}</div><div>${eventFacts(edition)}<p class="sample-label reveal">${t('allTimes')}</p></div></section>`;
+  return `<section class="participation-panel registration-panel" aria-labelledby="registration-heading"><div class="registration-copy"><h2 id="registration-heading">${t('registrationTitle')}</h2><p>${t('registrationOnsite')}</p>${url ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="noopener">${t('openForm')}</a>` : ''}</div><div>${eventFacts(edition)}<p class="sample-label">${t('allTimes')}</p></div></section>`;
 }
 function registrationPage() {
   const edition = D.editions.find(item => item.id === selectedEdition());
@@ -42,17 +42,17 @@ function registrationPage() {
     $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationClosed'))}<div class="page-actions"><a class="button" href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div>${contactSection()}</div>`;
     return;
   }
-  $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationIntro'))}${registrationContent(edition)}<section class="participant-guide"><div><h2 class="reveal">${t('materialsTitle')}</h2><p class="reveal">${t('materialsText')}</p></div><div><h2 class="reveal">${t('keyRulesTitle')}</h2><p class="reveal">${t('keyRulesText')}</p><a class="text-link reveal" data-ui href="#/regulament">${t('readRules')}</a></div></section>${venueSection()}${faqSection()}${contactSection()}</div>`;
+  $('#main').innerHTML = `<div class="wrap content-page registration-page">${title(t('registration'),t('registrationIntro'))}${registrationContent(edition)}<section class="participant-guide"><div><h2>${t('materialsTitle')}</h2><p>${t('materialsText')}</p></div><div><h2>${t('keyRulesTitle')}</h2><p>${t('keyRulesText')}</p><a class="text-link" data-ui href="#/regulament">${t('readRules')}</a></div></section>${venueSection()}${faqSection()}${contactSection()}</div>`;
 }
 const faqKeys = ['faqWho','faqSignup','faqDuration','faqMaterials','faqDevices','faqLanguages','faqResults','faqContact'];
 function faqItems(keys = faqKeys) {
   return `<div class="faq-list">${keys.map(key => `<details class="faq-item" id="${key}"><summary>${t(key)}</summary><p>${t(key+'Answer',{email:escapeHTML(D.contactEmail)})}</p></details>`).join('')}</div>`;
 }
 function faqSection() {
-  return `<section class="faq-section"><div class="section-head"><h2 class="reveal">${t('faq')}</h2><a class="text-link" data-ui href="#/regulament?sectiune=intrebari">${t('allFaq')}</a></div>${faqItems(['faqSignup','faqDuration','faqDevices'])}</section>`;
+  return `<section class="faq-section"><div class="section-head"><h2>${t('faq')}</h2><a class="text-link" data-ui href="#/regulament?sectiune=intrebari">${t('allFaq')}</a></div>${faqItems(['faqSignup','faqDuration','faqDevices'])}</section>`;
 }
 function contactSection() {
-  return `<section class="contact-band"><div><h2 class="reveal">${t('contact')}</h2><p class="reveal">${t('contactIntro')}</p></div><div class="contact-methods"><a class="contact-link reveal" href="mailto:${escapeHTML(D.contactEmail)}">${t('emailLabel')}<br><strong>${escapeHTML(D.contactEmail)}</strong></a><a class="contact-link reveal" href="${escapeHTML(D.instagramUrl)}" target="_blank" rel="noopener">Instagram<br><strong>@concurspascal</strong></a></div></section>`;
+  return `<section class="contact-band"><div><h2>${t('contact')}</h2><p>${t('contactIntro')}</p></div><div class="contact-methods"><a class="contact-link" href="mailto:${escapeHTML(D.contactEmail)}">${t('emailLabel')}<br><strong>${escapeHTML(D.contactEmail)}</strong></a><a class="contact-link" href="${escapeHTML(D.instagramUrl)}" target="_blank" rel="noopener">Instagram<br><strong>@concurspascal</strong></a></div></section>`;
 }
 function rulesPage() {
   const pdf = D.rules.pdfs[language];
@@ -60,7 +60,7 @@ function rulesPage() {
 }
 function newsItems(items) {
   if (!items.length) return `<p class="notice">${t('noNews')}</p>`;
-  return `<div class="news-list">${items.map(item => `<article class="news-item"><div><h3 class="reveal">${escapeHTML(localValue(item.title))}</h3><time class="sample-label reveal" datetime="${escapeHTML(item.date)}">${formatDate(item.date)}</time></div><div class="about-text"><p class="reveal">${escapeHTML(localValue(item.body))}</p>${D.editions.some(edition => edition.id === item.edition) ? `<a class="text-link reveal" data-ui href="#/editie?editie=${item.edition}">${t('viewEdition')}</a>` : ''}</div></article>`).join('')}</div>`;
+  return `<div class="news-list">${items.map(item => `<article class="news-item"><div><h3>${escapeHTML(localValue(item.title))}</h3><time class="sample-label" datetime="${escapeHTML(item.date)}">${formatDate(item.date)}</time></div><div class="about-text"><p>${escapeHTML(localValue(item.body))}</p>${D.editions.some(edition => edition.id === item.edition) ? `<a class="text-link" data-ui href="#/editie?editie=${item.edition}">${t('viewEdition')}</a>` : ''}</div></article>`).join('')}</div>`;
 }
 function newsPage() {
   $('#main').innerHTML = `<div class="wrap content-page">${title(t('news'),t('newsIntro'))}${newsItems([...D.news].sort((a,b) => b.date.localeCompare(a.date)))}</div>`;
@@ -118,7 +118,7 @@ function editionMaterials(edition) {
     const heading = categoryTitle(category);
     return `<div class="edition-material-row"><h3>${heading}</h3><div class="edition-actions">${['problems','solutions','marking'].map(type => pdfLink(materials,type,heading)).join('')}</div></div>`;
   }).join('');
-  return `<section class="edition-materials" aria-labelledby="materials-heading"><h2 id="materials-heading">${t('editionMaterials')}</h2><p>${t('materialsLanguage')}</p>${rows}</section>`;
+  return `<section class="edition-materials" aria-labelledby="materials-heading"><h2 id="materials-heading">${t('editionMaterials')}</h2>${language === 'ru' ? `<p>${t('materialsLanguage')}</p>` : ''}${rows}</section>`;
 }
 function editionGallery(edition) {
   const photos = edition.gallery.map((number,index) => {
@@ -135,14 +135,16 @@ function editionPage() {
   if (edition.status === 'completed' && edition.materials) {
     $('#main').innerHTML = `<div class="wrap content-page edition-page">
       ${title(t('firstEdition'),formatDate(edition.date))}
-      <div class="edition-state"><p class="upcoming-status reveal">${escapeHTML(localValue(D.venue.name))}</p><a class="text-link reveal" href="#/arhiva">${t('backArchive')}</a></div>
+      <div class="edition-state">
+        <p>${escapeHTML(localValue(D.venue.name))}</p>
+        <a class="button" href="#/clasament?editie=${edition.id}">${t('viewStageResults')}</a>
+      </div>
       ${editionMaterials(edition)}
-      <section class="edition-published-results"><div class="section-head"><h2>${t('editionResultsTitle')}</h2><a class="button secondary" href="#/clasament?editie=${edition.id}">${t('viewStageResults')}</a></div></section>
       ${edition.gallery?.length ? editionGallery(edition) : ''}
     </div>`;
     document.title = 'Pascal — ' + t('firstEdition');
     return;
   }
-  $('#main').innerHTML = `<div class="wrap content-page edition-page">${title(editionLabel(edition),t('firstEditionOnly'))}<div class="edition-state"><p class="upcoming-status reveal">${formatDate(edition.date)}</p>${hasPublishedArchive() ? `<a class="text-link reveal" data-ui href="#/arhiva">${t('backArchive')}</a>` : ''}</div><section class="editorial-section"><h2 class="reveal">${t('editionCalendar')}</h2><div class="editorial-list">${(edition.stages || []).map(stage => `<article class="stage-entry"><h3 class="reveal">${stageName(stage.id)}</h3><div class="about-text"><p class="stage-date reveal">${formatDate(stage.date)}</p><p class="reveal">${t('onsiteText')}</p>${stage.problemsPdf || stage.solutionsPdf ? `<div class="edition-actions reveal" data-ui>${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'problems')}${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'solutions')}</div>` : `<p class="sample-label reveal">${t('upcomingMaterials')}</p>`}<a class="text-link reveal" data-ui href="#/clasament?editie=${edition.id}&etapa=${stage.id}">${t('viewStageResults')}</a></div></article>`).join('')}</div></section><section class="edition-signup"><div><h2 class="reveal">${t('registrationDetails')}</h2><p class="reveal">${t('registrationDetailsText')}</p></div><a class="button reveal" href="#/inscriere?editie=${edition.id}">${t('registration')}</a></section>${venueSection()}<section class="edition-published-results"><h2 class="reveal">${t('editionResultsTitle')}</h2>${stages.some(stage => stageResults(edition,stage).length) ? stages.map(stage => { const results = stageResults(edition,stage); return results.length ? `<details class="solution" id="edition-results-${stage}"><summary>${stageName(stage)}</summary>${rankingGroups(edition,stage,D.categories,results,'h3')}</details>` : ''; }).join('') : `<p class="reveal">${t('editionResultsPending')}</p>`}</section>${adjacent.some(Boolean) ? `<nav class="edition-pagination" aria-label="${t('archive')}">${adjacent.map((item,i) => item ? `<a class="text-link" data-ui href="#/editie?editie=${item.id}">${t(i ? 'nextEdition' : 'previousEdition')}: ${editionLabel(item)}</a>` : '').join('')}</nav>` : ''}</div>`;
+  $('#main').innerHTML = `<div class="wrap content-page edition-page">${title(editionLabel(edition),t('firstEditionOnly'))}<div class="edition-state"><p class="upcoming-status">${formatDate(edition.date)}</p>${hasPublishedArchive() ? `<a class="text-link" data-ui href="#/arhiva">${t('backArchive')}</a>` : ''}</div><section class="editorial-section"><h2>${t('editionCalendar')}</h2><div class="editorial-list">${(edition.stages || []).map(stage => `<article class="stage-entry"><h3>${stageName(stage.id)}</h3><div class="about-text"><p class="stage-date">${formatDate(stage.date)}</p><p>${t('onsiteText')}</p>${stage.problemsPdf || stage.solutionsPdf ? `<div class="edition-actions" data-ui>${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'problems')}${pdfLink({...edition,problemsPdf:stage.problemsPdf,solutionsPdf:stage.solutionsPdf},'solutions')}</div>` : `<p class="sample-label">${t('upcomingMaterials')}</p>`}<a class="text-link" data-ui href="#/clasament?editie=${edition.id}&etapa=${stage.id}">${t('viewStageResults')}</a></div></article>`).join('')}</div></section><section class="edition-signup"><div><h2>${t('registrationDetails')}</h2><p>${t('registrationDetailsText')}</p></div><a class="button" href="#/inscriere?editie=${edition.id}">${t('registration')}</a></section>${venueSection()}<section class="edition-published-results"><h2>${t('editionResultsTitle')}</h2>${stages.some(stage => stageResults(edition,stage).length) ? stages.map(stage => { const results = stageResults(edition,stage); return results.length ? `<details class="solution" id="edition-results-${stage}"><summary>${stageName(stage)}</summary>${rankingGroups(edition,stage,D.categories,results,'h3')}</details>` : ''; }).join('') : `<p>${t('editionResultsPending')}</p>`}</section>${adjacent.some(Boolean) ? `<nav class="edition-pagination" aria-label="${t('archive')}">${adjacent.map((item,i) => item ? `<a class="text-link" data-ui href="#/editie?editie=${item.id}">${t(i ? 'nextEdition' : 'previousEdition')}: ${editionLabel(item)}</a>` : '').join('')}</nav>` : ''}</div>`;
   document.title = 'Pascal — ' + editionLabel(edition);
 }

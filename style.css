@@ -172,10 +172,6 @@ td.result-name { font-weight: 500; }
 .footer-bottom a { text-decoration: underline; text-underline-offset: 4px; }
 .noscript { padding: 24px; background: var(--accent-soft); }
 .noscript a { text-decoration: underline; }
-.reveal-in { animation: enter .65s both; }
-.hero-copy .reveal-in:nth-child(2) { animation-delay: 70ms; }
-.hero-copy .reveal-in:nth-child(3) { animation-delay: 140ms; }
-@keyframes enter { from { opacity: .65; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 1100px) {
   .hero { padding: 48px; gap: 48px; }
@@ -557,7 +553,7 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
   .header-tools { order: 1; margin-left: auto; }
   .menu-toggle { display: flex; order: 2; align-items: center; font-size: 16px; }
   .site-header nav { display: none; position: absolute; }
-  .site-header nav.open { display: grid; grid-template-columns: 1fr; gap: 4px; animation: menu-enter .18s ease-out both; }
+  .site-header nav.open { display: grid; grid-template-columns: 1fr; gap: 4px; }
   .menu-toggle { min-width: 44px; min-height: 44px; padding: 10px 14px; gap: 10px; border: 0; border-radius: 6px; background: var(--surface); font-weight: 500; flex-shrink: 0; transition: background .2s, color .2s; }
   .menu-toggle:hover { background: var(--accent-soft); }
   .menu-toggle[aria-expanded="true"] { background: var(--ink); color: var(--accent-soft); }
@@ -580,11 +576,7 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
   .menu-toggle > span { display: none; }
   .menu-toggle { padding: 10px; }
 }
-@keyframes menu-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .site-header nav.open { animation: none; }
-  .menu-line, .menu-toggle, .site-header nav a { transition: none; }
-}
+
 
 @media (max-width: 360px) {
   .site-header { gap: 8px; }
@@ -641,7 +633,8 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
 }
 
 .edition-materials, .edition-gallery { margin-top: clamp(48px, 7vw, 88px); }
-.edition-materials > p { margin: 12px 0 24px; color: var(--muted); }
+.edition-materials > h2 { margin-bottom: 24px; }
+.edition-materials > p { margin: 0 0 24px; color: var(--muted); }
 .edition-material-row {
   display: flex;
   justify-content: space-between;

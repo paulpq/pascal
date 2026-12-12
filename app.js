@@ -33,22 +33,6 @@ function editionLabel(value) {
 }
 const translatedProblem = problem => language === 'ru' ? {...problem,...window.PASCAL_I18N.ru.problemTranslations[problem.id]} : problem;
 const awardLabel = value => language === 'ru' ? ({'Premiul I':'Диплом I степени','Premiul II':'Диплом II степени','Premiul III':'Диплом III степени','Mențiune':'Похвальная грамота'})[value] || value || '—' : value || '—';
-const seenReveals = new WeakSet();
-const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    entry.target.classList.add('reveal-in');
-    revealObserver.unobserve(entry.target);
-  });
-}, {threshold:0.08}) : null;
-function revealContent() {
-  if (!revealObserver) return;
-  document.querySelectorAll('.reveal').forEach(element => {
-    if (seenReveals.has(element)) return;
-    seenReveals.add(element);
-    revealObserver.observe(element);
-  });
-}
 function setMenuOpen(open) {
   $('#navigation').classList.toggle('open',open);
   $('#menu-toggle').setAttribute('aria-expanded',String(open));
@@ -153,11 +137,9 @@ function route() {
   }
   const previous = currentPage;
   currentPage = page;
-  revealObserver?.disconnect();
   closeMenu();
   const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
   (routes[page] || notFound)();
-  revealContent();
   document.querySelectorAll('#navigation a').forEach(link => link.getAttribute('href') === '#/' + (page === 'editie' ? 'arhiva' : page) ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
   const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition'};
   document.title = 'Pascal — ' + (page === 'editie' ? $('#main h1').textContent : t(titles[page] || 'notFound'));
@@ -169,16 +151,16 @@ function route() {
   }
 }
 function title(heading, intro) {
-  return `<div class="page-intro"><h1 class="reveal">${heading}</h1><p class="reveal">${intro}</p></div>`;
+  return `<div class="page-intro"><h1>${heading}</h1><p>${intro}</p></div>`;
 }
 function home() {
   const edition = D.editions[0], formUrl = registrationUrl(edition), completed = edition.status === 'completed';
   $('#main').innerHTML = `<div class="wrap home-page">
     <section class="hero home-hero">
-      <div class="hero-copy"><h1 class="reveal">Pascal</h1><p class="reveal"><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent reveal" href="${completed ? '#/clasament?editie=' + edition.id : escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(completed ? 'viewStageResults' : formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail reveal" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
-      <div class="hero-event"><h2 class="reveal">${t('firstEdition')}</h2>${completed ? `<p class="event-date reveal"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p class="reveal">${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
+      <div class="hero-copy"><h1>Pascal</h1><p><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent" href="${completed ? '#/clasament?editie=' + edition.id : escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(completed ? 'viewStageResults' : formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
+      <div class="hero-event"><h2>${t('firstEdition')}</h2>${completed ? `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p>${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
     </section>
-    <section class="about-section" aria-labelledby="about-heading"><h2 class="reveal" id="about-heading">${t('about')}</h2><div class="about-text"><p class="reveal">${t('aboutSummary')}</p><a class="text-link reveal" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
+    <section class="about-section" aria-labelledby="about-heading"><h2 id="about-heading">${t('about')}</h2><div class="about-text"><p>${t('aboutSummary')}</p><a class="text-link" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection()}
     ${contactSection()}
   </div>`;
@@ -186,8 +168,8 @@ function home() {
 function contestAbout() {
   $('#main').innerHTML = `<div class="wrap contest-about-page">
     ${title(t('about'),t('aboutIntro'))}
-    <section class="contest-purpose" aria-labelledby="purpose-heading"><h2 class="reveal" id="purpose-heading">${t('purposeTitle')}</h2><div class="about-text"><p class="reveal">${t('aboutPurpose')}</p><p class="reveal">${t('aboutObjectives')}</p></div></section>
-    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 class="reveal" id="format-heading">${t('formatTitle')}</h2><p class="about-tagline reveal">${t('aboutTagline')}</p></div><div class="about-text"><p class="reveal">${t('aboutStages')}</p><p class="reveal">${t('aboutSelection')}</p><p class="reveal">${t('aboutMaterials')}</p>${hasPublishedArchive() ? `<a class="text-link reveal" data-ui href="#/arhiva">${t('exploreArchive')}</a>` : ''}</div></section>
+    <section class="contest-purpose" aria-labelledby="purpose-heading"><h2 id="purpose-heading">${t('purposeTitle')}</h2><div class="about-text"><p>${t('aboutPurpose')}</p><p>${t('aboutObjectives')}</p></div></section>
+    <section class="about-section contest-format" aria-labelledby="format-heading"><div><h2 id="format-heading">${t('formatTitle')}</h2><p class="about-tagline">${t('aboutTagline')}</p></div><div class="about-text"><p>${t('aboutStages')}</p><p>${t('aboutSelection')}</p><p>${t('aboutMaterials')}</p>${hasPublishedArchive() ? `<a class="text-link" data-ui href="#/arhiva">${t('exploreArchive')}</a>` : ''}</div></section>
   </div>`;
 }
 function pdfLink(edition, type, label = editionLabel(edition)) {
@@ -200,14 +182,14 @@ function pdfLink(edition, type, label = editionLabel(edition)) {
   return safePath ? `<a class="button${variant}" href="${escapeHTML(path)}" target="_blank" rel="noopener" aria-label="${context} (${t('newTab')})">${text}</a>` : `<button class="button${variant}" disabled aria-label="${context}, ${t('unavailable')}">${text}</button>`;
 }
 function upcomingEdition(edition, heading = 'h2') {
-  return `<article class="upcoming-edition reveal"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${formatDate(edition.date)}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div></article>`;
+  return `<article class="upcoming-edition"><div><${heading}>${editionLabel(edition)}</${heading}><p class="upcoming-status">${formatDate(edition.date)}</p></div><div class="about-text"><p>${t('upcomingDetails')}</p><p>${t('upcomingMaterials')}</p><a class="text-link" data-ui href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></div></article>`;
 }
 function editionCard(edition) {
   if (edition.status === 'upcoming') return upcomingEdition(edition,'h3');
   if (edition.materials) {
-    return `<article class="edition-entry reveal" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><a class="button" href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></article>`;
+    return `<article class="edition-entry" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><a class="button" href="#/editie?editie=${edition.id}">${t('viewEdition')}</a></article>`;
   }
-  return `<article class="edition-entry reveal" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><div class="edition-actions" data-ui>${pdfLink(edition,'problems')}${pdfLink(edition,'solutions')}${edition.practicePdf ? pdfLink(edition,'practice') : ''}</div></article>`;
+  return `<article class="edition-entry" id="editia-${edition.id}"><div><h3>${editionLabel(edition)}</h3><p>${t('editionMaterials')}</p></div><div class="edition-actions" data-ui>${pdfLink(edition,'problems')}${pdfLink(edition,'solutions')}${edition.practicePdf ? pdfLink(edition,'practice') : ''}</div></article>`;
 }
 function editionOptions(selected, includeAll = false) {
   return `${includeAll ? `<option value="">${t('allEditions')}</option>` : ''}${D.editions.map(edition => `<option value="${edition.id}" ${edition.id === selected ? 'selected' : ''}>${editionLabel(edition)}</option>`).join('')}`;
@@ -228,9 +210,7 @@ function archive() {
     const editions = D.editions.filter(edition => (!id || edition.id === id) && (!search || [editionLabel(edition),edition.label,window.PASCAL_I18N.ru.months[Number(edition.id.split('-')[1])-1]].some(label => label.toLocaleLowerCase(language).includes(search))));
     $('#archive-count').textContent = editionCount(editions.length);
     $('#reset-archive').hidden = !id && !search;
-    document.querySelectorAll('#edition-results .reveal').forEach(element => revealObserver?.unobserve(element));
     $('#edition-results').innerHTML = editions.length ? editions.map(editionCard).join('') : `<div class="empty-state"><h2>${t('noEditions')}</h2><p>${t('tryMonth')}</p></div>`;
-    revealContent();
   };
   $('#archive-filters').onsubmit = event => event.preventDefault();
   $('#archive-filters').oninput = update;
