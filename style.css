@@ -290,24 +290,10 @@ td.result-name { font-weight: 500; }
   .results-info { font-size: 14px; align-items: flex-start; flex-direction: column; gap: 12px; }
   .ranking-group { margin-top: 36px; }
   .ranking-group h2 { font-size: 34px; }
-  .table-scroll { overflow: visible; }
-  table, tbody { display: block; }
-  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-  tbody { display: grid; gap: 12px; }
-  tbody tr { display: grid; grid-template-columns: 34px minmax(0,1fr) 58px; gap: 4px 12px; padding: 20px 16px; border-radius: 8px; }
-  tbody tr:nth-child(even), tbody tr:nth-child(odd) { background: var(--white); }
-  td { display: block; padding: 0; white-space: normal; min-width: 0; }
-  td.result-rank { grid-column: 1; grid-row: 1 / 4; align-self: start; }
-  td.result-name { grid-column: 2; grid-row: 1; font-size: 16px; line-height: 1.4; }
-  td.result-grade { grid-column: 2; grid-row: 2; font-size: 14px; color: var(--muted); }
-  td.result-grade::before { content: attr(data-grade-prefix); }
-  td.result-school { grid-column: 2; grid-row: 3; font-size: 14px; color: var(--muted); line-height: 1.5; }
-  td.result-total { grid-column: 3; grid-row: 1 / 4; text-align: right; line-height: 1.2; }
-  td.result-total::after { content: attr(data-score-unit); display: block; font-size: 14px; margin-top: 6px; color: var(--muted); }
-  td.result-award { grid-column: 2 / 4; grid-row: 4; font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .score-value { font-size: 28px; }
-  .no-award td.result-award { display: none; }
-  .rank-number { width: 34px; height: 34px; font-size: 16px; background: var(--surface); border-radius: 50%; }
+  .results-table { font-size: 14px; }
+  .results-table th, .results-table td { padding: 12px 9px; }
+  .results-table .rank-number { min-width: 24px; }
+  .results-table .top-result .rank-number { width: 26px; height: 26px; }
   .about-copy { margin-bottom: 64px; }
   .about-copy h2 { font-size: 34px; margin-top: 32px; }
   .site-footer { padding: 44px 0 24px; }
@@ -393,7 +379,10 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
 .edition-published-results { margin-top: 80px; }
 .edition-published-results > p { margin-top: 24px; }
 .edition-pagination { display: flex; justify-content: space-between; gap: 24px; margin-top: 48px; }
-.results-table .problem-score { text-align: center; font-variant-numeric: tabular-nums; }
+.results-table .numeric-column, .results-table .result-rank,
+.results-table .problem-score, .results-table .result-total { text-align: center; font-variant-numeric: tabular-nums; }
+.results-table .result-name { white-space: normal; min-width: 10ch; }
+.table-scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .footer-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-bottom: 48px; }
 .footer-contact h2 { font-size: 26px; }
 .footer-contact p { font-size: 16px; margin-top: 14px; max-width: 40ch; }
@@ -430,8 +419,6 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
   .edition-signup h2 { font-size: 32px; }
   .edition-published-results { margin-top: 56px; }
   .edition-pagination { flex-direction: column; }
-  .results-table .problem-score { grid-column: 2 / 4; text-align: left; font-size: 14px; padding-top: 5px; }
-  .results-table .problem-score::before { content: attr(data-problem-label); display: inline-block; min-width: 30px; margin-right: 8px; color: var(--muted); }
   .footer-contact { grid-template-columns: 1fr; gap: 28px; padding-bottom: 36px; }
 }
 @media (max-width: 640px) {

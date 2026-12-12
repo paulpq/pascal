@@ -25,9 +25,6 @@ function plural(number, roOne, roMany, ruOne, ruFew, ruMany) {
 }
 const editionCount = number => plural(number,'ediție','ediții','конкурс','конкурса','конкурсов');
 const participantCount = number => plural(number,'participant','participanți','участник','участника','участников');
-function scoreUnit(number) {
-  return language === 'ro' ? (number === 1 ? 'punct' : 'puncte') : ({one:'балл',few:'балла'})[new Intl.PluralRules('ru').select(number)] || 'баллов';
-}
 function editionLabel(value) {
   const edition = typeof value === 'object' ? value : D.editions.find(item => item.id === value);
   if (!edition) return String(value);
