@@ -383,6 +383,15 @@ html[lang="ru"] .edition-actions .button { white-space: nowrap; }
 .results-table .problem-score, .results-table .result-total { text-align: center; font-variant-numeric: tabular-nums; }
 .results-table .result-name { white-space: normal; min-width: 10ch; }
 .table-scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media screen and (max-width: 640px) {
+  .results-table .result-total {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -1px 0 0 rgb(25 31 54 / 16%);
+  }
+  .results-table td.result-total { background: inherit; }
+}
 .footer-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-bottom: 48px; }
 .footer-contact h2 { font-size: 26px; }
 .footer-contact p { font-size: 16px; margin-top: 14px; max-width: 40ch; }
