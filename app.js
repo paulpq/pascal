@@ -188,7 +188,7 @@ function home() {
       <div class="hero-event"><h2>${t(upcoming && D.editions.length > 1 ? 'nextDate' : 'firstEdition')}</h2>${completed ? `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p>${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
     </section>
     <section class="about-section" aria-labelledby="about-heading"><h2 id="about-heading">${t('about')}</h2><div class="about-text"><p>${t('aboutSummary')}</p><a class="text-link" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
-    ${venueSection()}
+    ${venueSection({showLinks:false})}
     ${contactSection()}
   </div>`;
 }
