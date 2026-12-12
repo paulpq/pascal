@@ -50,6 +50,12 @@ function syncChrome() {
   document.querySelectorAll('[data-i18n-aria]').forEach(element => { element.setAttribute('aria-label',t(element.dataset.i18nAria)); });
   document.querySelectorAll('[data-language]').forEach(button => { button.setAttribute('aria-pressed',String(button.dataset.language === language)); });
   $('meta[name="description"]').content = t('meta');
+  const closed = D.editions[0].status === 'completed';
+  document.querySelectorAll('.header-action,.mobile-registration').forEach(link => {
+    link.href = closed ? '#/clasament' : '#/inscriere';
+    link.textContent = t(closed ? 'resultsAction' : 'registration');
+  });
+  $('#navigation a[data-i18n="ranking"]').hidden = closed;
   const hasPractice = D.practice.length > 0 || D.editions.some(edition => edition.practicePdf);
   document.querySelectorAll('[data-practice-link]').forEach(link => { link.hidden = !hasPractice; });
   document.querySelectorAll('[data-archive-link]').forEach(link => { link.hidden = !hasPublishedArchive(); });
@@ -74,6 +80,25 @@ function changeLanguage(nextLanguage) {
 function init() {
   D = window.PASCAL;
   syncChrome();
+  const topButton = $('#to-top');
+  topButton.onclick = () => {
+    window.scrollTo({top:0,behavior:'instant'});
+    $('#main').focus({preventScroll:true});
+  };
+  function updateScroll() {
+    topButton.hidden = scrollY < innerHeight;
+    // The horizontal scroller prevents native sticky headers from following the viewport.
+    if (currentPage !== 'clasament') return;
+    const offset = $('.site-header').offsetHeight;
+    document.querySelectorAll('.results-table').forEach(table => {
+      const bounds = table.getBoundingClientRect();
+      const shift = Math.max(0, Math.min(offset - bounds.top, bounds.height - table.tHead.offsetHeight));
+      table.tHead.style.transform = `translateY(${shift}px)`;
+    });
+  }
+  window.addEventListener('scroll',updateScroll,{passive:true});
+  window.addEventListener('resize',updateScroll);
+  new ResizeObserver(updateScroll).observe($('#main'));
   window.addEventListener('hashchange',route);
   window.addEventListener('popstate',route);
   $('#menu-toggle').onclick = () => setMenuOpen(!$('#navigation').classList.contains('open'));
@@ -138,7 +163,7 @@ function route() {
   const previous = currentPage;
   currentPage = page;
   closeMenu();
-  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:ranking,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
+  const routes = {'':home,arhiva:archive,antrenament:practice,clasament:rankingPage,'despre-concurs':contestAbout,inscriere:registrationPage,regulament:rulesPage,noutati:newsPage,editie:editionPage};
   (routes[page] || notFound)();
   document.querySelectorAll('#navigation a').forEach(link => link.getAttribute('href') === '#/' + (page === 'editie' ? 'arhiva' : page) ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
   const titles = {'':'contest',arhiva:'archive',antrenament:'practice',clasament:'ranking','despre-concurs':'about',inscriere:'registration',regulament:'rules',noutati:'news',editie:'monthlyEdition'};
@@ -154,11 +179,13 @@ function title(heading, intro) {
   return `<div class="page-intro"><h1>${heading}</h1><p>${intro}</p></div>`;
 }
 function home() {
-  const edition = D.editions[0], formUrl = registrationUrl(edition), completed = edition.status === 'completed';
+  const upcoming = D.editions.filter(item => item.status === 'upcoming' && item.date)
+    .sort((a,b) => a.date.localeCompare(b.date))[0];
+  const edition = upcoming || D.editions[0], formUrl = registrationUrl(edition), completed = edition.status === 'completed';
   $('#main').innerHTML = `<div class="wrap home-page">
     <section class="hero home-hero">
       <div class="hero-copy"><h1>Pascal</h1><p><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent" href="${completed ? '#/clasament?editie=' + edition.id : escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(completed ? 'viewStageResults' : formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
-      <div class="hero-event"><h2>${t('firstEdition')}</h2>${completed ? `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p>${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
+      <div class="hero-event"><h2>${t(upcoming && D.editions.length > 1 ? 'nextDate' : 'firstEdition')}</h2>${completed ? `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p>${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
     </section>
     <section class="about-section" aria-labelledby="about-heading"><h2 id="about-heading">${t('about')}</h2><div class="about-text"><p>${t('aboutSummary')}</p><a class="text-link" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection()}
@@ -235,7 +262,7 @@ function practice() {
   $('#practice-filters').oninput = update;
   update();
 }
-function ranking() { rankingPage(); }
+
 function notFound() {
   $('#main').innerHTML = `<div class="wrap archive-page">${title(t('notFound'),t('notFoundIntro'))}<a class="button" href="#/">${t('home')}</a></div>`;
 }

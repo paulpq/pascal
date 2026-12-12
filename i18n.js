@@ -1,6 +1,16 @@
 // Romanian and Russian interface translations.
 window.PASCAL_I18N = {
   "ro": {
+    "resultsAction": "Rezultate",
+    "nameSearch": "Caută după nume",
+    "noNames": "Nu am găsit niciun participant cu acest nume.",
+    "closePhoto": "Închide",
+    "prevPhoto": "Înapoi",
+    "nextPhoto": "Înainte",
+    "toTop": "Sus",
+    "nextDate": "Ediția următoare",
+    "groupsCount": "{count} categorii",
+
     "markingPdf": "Barem PDF",
     "materialsLanguage": "Documentele sunt în limba română.",
     "galleryTitle": "Galerie foto",
@@ -196,6 +206,16 @@ window.PASCAL_I18N = {
     "faqContactAnswer": "Prin e-mail la <a href=\"mailto:{email}\">{email}</a> sau pe Instagram @concurspascal. Pe Instagram găsești și anunțurile concursului."
   },
   "ru": {
+    "resultsAction": "Результаты",
+    "nameSearch": "Поиск по имени",
+    "noNames": "Участников с таким именем нет.",
+    "closePhoto": "Закрыть",
+    "prevPhoto": "Назад",
+    "nextPhoto": "Вперёд",
+    "toTop": "Наверх",
+    "nextDate": "Следующий конкурс",
+    "groupsCount": "Категорий — {count}",
+
     "markingPdf": "Критерии PDF",
     "materialsLanguage": "Документы на румынском языке.",
     "galleryTitle": "Фотогалерея",

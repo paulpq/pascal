@@ -11,6 +11,7 @@ window.PASCAL = {
       "year": 2026,
       "status": "completed",
       "problemCount": 4,
+      "maximumScore": 28,
       "stages": [
         {
           "id": "onsite",
