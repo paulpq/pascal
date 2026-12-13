@@ -179,6 +179,7 @@ function title(heading, intro) {
   return `<div class="page-intro"><h1>${heading}</h1><p>${intro}</p></div>`;
 }
 function home() {
+  const firstEdition = D.editions.find(item => item.id === '2026-12');
   const upcoming = D.editions.filter(item => item.status === 'upcoming' && item.date)
     .sort((a,b) => a.date.localeCompare(b.date))[0];
   const edition = upcoming || D.editions[0], formUrl = registrationUrl(edition), completed = edition.status === 'completed';
@@ -187,10 +188,12 @@ function home() {
       <div class="hero-copy"><h1>Pascal</h1><p><strong>${t('contest')}</strong>${t('heroIntro')}</p><div class="hero-actions" data-ui><a class="button accent" href="${completed ? '#/clasament?editie=' + edition.id : escapeHTML(formUrl || '#/inscriere')}" ${formUrl ? 'target="_blank" rel="noopener"' : ''}>${t(completed ? 'viewStageResults' : formUrl ? 'onlineSignup' : 'registration')}</a><a class="hero-detail" href="#/editie?editie=${edition.id}">${t('seeEdition')}</a></div></div>
       <div class="hero-event"><h2>${t(upcoming && D.editions.length > 1 ? 'nextDate' : 'firstEdition')}</h2>${completed ? `<p class="event-date"><time datetime="${edition.date}">${formatDate(edition.date)}</time></p><p>${escapeHTML(localValue(D.venue.name))}</p>` : eventFacts(edition)}</div>
     </section>
+    ${firstEdition?.gallery?.length ? editionGallery(firstEdition,true) : ''}
     <section class="about-section" aria-labelledby="about-heading"><h2 id="about-heading">${t('about')}</h2><div class="about-text"><p>${t('aboutSummary')}</p><a class="text-link" data-ui href="#/despre-concurs">${t('readAbout')}</a></div></section>
     ${venueSection({showLinks:false})}
     ${contactSection()}
   </div>`;
+  if ($('.photo-track')) setupGallery();
 }
 function contestAbout() {
   $('#main').innerHTML = `<div class="wrap contest-about-page">

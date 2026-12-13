@@ -716,3 +716,42 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   #to-top { display: none; }
   .results-table thead { transform: none !important; }
 }
+
+.home-gallery { margin-top: clamp(32px, 4vw, 48px); }
+.gallery-heading, .gallery-controls { display: flex; align-items: center; gap: 10px; }
+.gallery-heading { justify-content: space-between; margin-bottom: 18px; }
+.gallery-heading h2 { font-size: clamp(26px, 3vw, 40px); }
+.gallery-controls button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font: 30px/1 var(--sans);
+}
+.gallery-controls button:hover { background: var(--accent-soft); }
+.photo-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.photo-track a { flex: 0 0 calc((100% - 24px) / 3); min-width: 0; scroll-snap-align: start; }
+.photo-track a:focus-visible { outline-offset: -4px; }
+.photo-track img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 55%;
+  border-radius: var(--radius);
+}
+@media (max-width: 900px) {
+  .photo-track a { flex-basis: calc(50% - 6px); }
+}
+@media (max-width: 600px) {
+  .photo-track a { flex-basis: 100%; }
+  .gallery-controls { gap: 6px; }
+}

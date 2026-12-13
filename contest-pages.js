@@ -133,13 +133,25 @@ function editionMaterials(edition) {
   }).join('');
   return `<section class="edition-materials" aria-labelledby="materials-heading"><h2 id="materials-heading">${t('editionMaterials')}</h2>${language === 'ru' ? `<p>${t('materialsLanguage')}</p>` : ''}${rows}</section>`;
 }
-function editionGallery(edition) {
+function editionGallery(edition, carousel = false) {
   const photos = edition.gallery.map((number,index) => {
     const alt = t(number <= 4 ? 'galleryAwards' : 'galleryContest', {number:index+1});
     const image = `assets/editia-1/${number}`;
     return `<a href="${image}-hd.webp" target="_blank" rel="noopener"><img src="${image}-large.webp" loading="lazy" decoding="async" alt="${escapeHTML(alt)}"></a>`;
   }).join('');
-  return `<section class="edition-gallery" aria-labelledby="gallery-heading"><h2 id="gallery-heading">${t('galleryTitle')}</h2><div class="gallery-grid">${photos}</div></section>`;
+  if (carousel) {
+    return `<section class="edition-gallery home-gallery" aria-labelledby="gallery-heading">
+      <div class="gallery-heading">
+        <h2 id="gallery-heading">${t('galleryTitle')} · ${t('firstEdition')}</h2>
+        <div class="gallery-controls">
+          <button data-slide="-1" aria-label="${t('prevPhoto')}">‹</button>
+          <button data-slide="1" aria-label="${t('nextPhoto')}">›</button>
+        </div>
+      </div>
+      <div class="photo-track">${photos}</div>
+    </section>`;
+  }
+  return `<section class="edition-gallery"  aria-labelledby="gallery-heading"><h2 id="gallery-heading">${t('galleryTitle')}</h2><div class="gallery-grid">${photos}</div></section>`;
 }
 function editionPage() {
   const id = params().get('editie') || D.editions[0]?.id, edition = D.editions.find(item => item.id === id);
@@ -164,7 +176,22 @@ function editionPage() {
 }
 
 function setupGallery() {
-  const links = [...document.querySelectorAll('.gallery-grid a')];
+  const links = [...document.querySelectorAll('.edition-gallery a')];
+  const track = $('.photo-track');
+  if (track) {
+    document.querySelectorAll('[data-slide]').forEach(button => {
+      button.onclick = () => {
+        const step = Number(button.dataset.slide);
+        if (links.length < 2) return;
+        const stride = links[1].offsetLeft - links[0].offsetLeft;
+        const end = track.scrollWidth - track.clientWidth;
+        let left = track.scrollLeft + step * stride;
+        if (step > 0 && track.scrollLeft >= end - 1) left = 0;
+        if (step < 0 && track.scrollLeft <= 1) left = end;
+        track.scrollTo({left});
+      };
+    });
+  }
   const viewer = document.createElement('dialog');
   viewer.className = 'photo-viewer';
   viewer.setAttribute('aria-label',t('galleryTitle'));
